@@ -1,20 +1,22 @@
 ---
-title: "Payout passcode errors"
-description: "Fix payout execution failures related to merchant passcode verification."
+title: "Passcode errors"
+description: "Fix refund execution failures related to merchant passcode verification."
 
 icon: "lock"
 
 
-keywords: ["Dollr payout passcode", "Dollr payout failed", "Dollr passcode error"]
+keywords: ["Dollr passcode", "Dollr refund failed", "Dollr passcode error"]
 ---
 
 ## Symptom
 
-`POST /v1/executions/payout` returns **422** or **403**, or payout status is `FAILED` immediately.
+`POST /v1/executions/refund` returns **422** or **403**.
 
 ## Cause
 
-Payout execution requires a **`passcode`** object — merchant verification plus device metadata. Missing or incorrect passcode is the most common payout integration mistake.
+Refund execution requires a **`passcode`** object — merchant verification plus device metadata. A missing or incorrect passcode is the most common mistake.
+
+Payouts and transfers also ask for the passcode, but they are made in the dashboard, where you type it on screen. See [Payouts](/guides/payout-with-nodejs) and [Transfers](/concepts/transfer-and-refund).
 
 ## Set up your passcode
 
@@ -30,7 +32,6 @@ If you cannot find passcode settings, contact [dev@heydollr.app](mailto:dev@heyd
 ```json
 {
   "session_id": "42",
-  "payout_account_id": "18",
   "reference_id": "550e8400-e29b-41d4-a716-446655440000",
   "passcode": {
     "token": {
@@ -38,7 +39,7 @@ If you cannot find passcode settings, contact [dev@heydollr.app](mailto:dev@heyd
       "code": "your-passcode"
     },
     "device": {
-      "name": "Payout Server",
+      "name": "Refund Server",
       "type": "SERVER",
       "platform": "NODE",
       "user_agent": "my-app/1.0",
@@ -48,22 +49,27 @@ If you cannot find passcode settings, contact [dev@heydollr.app](mailto:dev@heyd
 }
 ```
 
-| Field | Notes |
-|-------|-------|
-| `token.code` | Your merchant passcode (required) |
-| `token.phone` | Phone tied to passcode in portal |
-| `token.user_id` | Alternative to phone if your account uses user ID |
-| `device.*` | All device fields required for audit |
+| Field | Required | Notes |
+|-------|----------|-------|
+| `passcode.token.code` | Yes | Your merchant passcode |
+| `passcode.token.phone` | No* | Phone tied to the passcode in the portal |
+| `passcode.token.user_id` | No* | Alternative to phone if your account uses a user ID |
+| `passcode.device.name` | Yes | Device label for audit |
+| `passcode.device.type` | Yes | e.g. `SERVER`, `MOBILE` |
+| `passcode.device.platform` | Yes | e.g. `NODE`, `IOS` |
+| `passcode.device.user_agent` | Yes | Client user agent string |
+| `passcode.device.client_ip` | Yes | Originating IP address |
+
+\* Provide `phone` or `user_id` on `token` as required by your merchant account setup.
 
 ## Checklist
 
 - [ ] Merchant account fully verified ([403 guide](/knowledge-base/forbidden-403-unverified))
 - [ ] Passcode created in merchant portal
 - [ ] `phone` matches portal registration
-- [ ] `payout_account_id` matches session create payload
 - [ ] `reference_id` is UUID v4, stored before HTTP call
 
 ## Related
 
-- [Payout with Node.js](/guides/payout-with-nodejs)
+- [Refunds](/concepts/transfer-and-refund#refund-send-a-payment-back)
 - [Insufficient wallet balance](/knowledge-base/insufficient-wallet-balance)

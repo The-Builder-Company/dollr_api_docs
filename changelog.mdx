@@ -30,6 +30,41 @@ Release notes for the [Dollr Open API](https://api.heydollr.app) and [developer 
   Subscribe to updates: [changelog RSS](/changelog/rss.xml)
 </Accordion>
 
+<Update label="December 2026" description="Paged lists" tags={["API"]}>
+  ### Added
+
+  * **`limit` and `offset`** on `GET /v1/counterparties/list`, `GET /v1/invoices/list` and `GET /v1/orders/list`. A page holds up to 200 rows. See [Pagination](/api-conventions#pagination).
+
+  ### Fixed
+
+  * These lists returned at most 100 rows, in no fixed order, with no way to read the rest. They now return the newest 100 by default, and every row can be reached by paging.
+</Update>
+
+<Update label="December 2026" description="Refunds" tags={["API"]}>
+  ### Added
+
+  * **Refunds are live.** Send all or part of a completed payment back to the customer, to the mobile money number, card or Dollr wallet that paid. See [Refunds](/concepts/transfer-and-refund#refund-send-a-payment-back).
+  * **`GET /v1/sessions/refund/summary/{payment_reference_id}`** shows what has been refunded and what still can be.
+
+  ### Changed
+
+  * **Refund session** takes `payment_reference_id` (the `reference_id` of the payment), with optional `amount` and `reason`. `original_payment_intent_id` and `expires_at` are no longer sent. The session returns `payer_amount`, what the customer will get back, and expires after 30 minutes.
+  * **Refund execution** now requires `passcode` — see [Passcode payload](/knowledge-base/payout-passcode-error#required-payload-shape).
+</Update>
+
+<Update label="December 2026" description="Payouts and transfers move to the dashboard" tags={["API", "Dashboard"]}>
+  ### Changed
+
+  * **Payouts and transfers are made in the dashboard only.** A signed-in person confirms each one with their passcode. `POST /v1/sessions/payout`, `POST /v1/sessions/transfer`, `POST /v1/executions/payout` and `POST /v1/executions/transfer` are no longer part of the API, and an API key cannot move money out of a wallet. See [Payouts](/guides/payout-with-nodejs) and [Transfers](/concepts/transfer-and-refund).
+  * **Status and webhooks are unchanged.** `GET /v1/status/payout/{reference_id}`, `GET /v1/status/transfer/{reference_id}` and the `payout.*` and `transfer.*` webhook events still report on payouts and transfers made in the dashboard.
+  * **Transfers are wallet to wallet and instant.** A transfer moves money from your Dollr wallet to a counterparty's Dollr wallet in one step: it succeeds, or it is refused and nothing moves.
+  * **Payout fee** is 1% of the amount, charged on top. The wallet must hold the amount plus the fee.
+
+  ### Fixed
+
+  * A payout the mobile money operator is slow to confirm stays pending and settles when the operator answers, instead of failing.
+</Update>
+
 <Update label="May 2026" description="v1.0.0" tags={["API"]}>
   ### Added
 

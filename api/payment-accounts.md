@@ -1,6 +1,6 @@
 ---
 title: "Payment Accounts"
-description: "Register customer or recipient wallets and cards for collections and payouts."
+description: "Register customer wallets and cards for collections."
 
 icon: "wallet"
 
@@ -19,7 +19,7 @@ For **hosted checkout**, you do not need to create payment accounts — Dollr co
 ## When to use
 
 - **Collections (API-embedded):** register the payer's MoMo wallet or card before `executions/collection`
-- **Payouts:** register the beneficiary account before `executions/payout`
+- **Payouts:** not through the API. A payout account is saved in the dashboard, with a passcode — see [Payouts](/guides/payout-with-nodejs)
 
 ## Operation types
 
@@ -28,8 +28,6 @@ Pass `operation_type` as a query parameter:
 | Value | Use |
 |-------|-----|
 | `COLLECTION` | Customer paying you |
-| `PAYOUT` | You sending to a beneficiary |
-| `TRANSFER` | Wallet-to-wallet transfers |
 | `REFUND` | Refunding a prior collection |
 
 ## Mobile money example
@@ -72,7 +70,6 @@ See [Collect with card](/guides/collect-with-card) for the full card flow.
 |--------|--------|----------|
 | Mobile money | Yes | Cache per party + phone + method; reuse `id` across collections for same wallet |
 | Card | No | Create a new payment account per card attempt |
-| Payout | Yes | Reuse beneficiary account for repeat payouts to same party |
 
 Payment accounts include `is_active` — inactive accounts cannot be used in executions.
 

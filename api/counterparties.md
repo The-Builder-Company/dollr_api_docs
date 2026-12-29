@@ -53,6 +53,8 @@ curl "https://api.heydollr.app/v1/counterparties/list?fullname=Amara&relationshi
 
 Optional filters: `fullname`, `relationship_type`.
 
+Returns one page, newest first: 100 rows unless you ask otherwise. Use `limit` (1 to 200) and `offset` to read further — see [Pagination](/api-conventions#pagination).
+
 ## Retrieve
 
 ```bash

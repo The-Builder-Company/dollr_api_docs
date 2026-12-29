@@ -18,7 +18,7 @@ Ambiguous outcomes after `POST /v1/executions/*` are the highest risk: you might
 
 <Steps>
   <Step title="For executions — poll first">
-    If you stored `reference_id`, call `GET /v1/status/collection/:reference_id` (or payout/transfer/refund) before retrying execute.
+    If you stored `reference_id`, call `GET /v1/status/collection/:reference_id` (or refund) before retrying execute.
   </Step>
   <Step title="Retry with backoff">
     For idempotent **reads** and safe retries, use exponential backoff (1s, 2s, 4s… capped).

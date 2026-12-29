@@ -62,6 +62,27 @@ A frequent source of **422** errors:
 
 `SUBSCRIPTION` appears in some OpenAPI enums but is **not publicly supported** yet.
 
+## Pagination
+
+The customer (`/v1/counterparties/list`), invoice (`/v1/invoices/list`) and order (`/v1/orders/list`) lists answer one page at a time, newest first.
+
+| Parameter | Default | Allowed | Meaning |
+| --------- | ------- | ------- | ------- |
+| `limit`   | `100`   | 1 to 200 | Rows in the page |
+| `offset`  | `0`     | 0 or more | Rows to skip from the newest |
+
+To read a whole list, keep the same filters and raise `offset` by `limit` until a page comes back with fewer rows than `limit`:
+
+```bash
+curl "https://api.heydollr.app/v1/invoices/list?status=PAID&limit=200&offset=0" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+
+curl "https://api.heydollr.app/v1/invoices/list?status=PAID&limit=200&offset=200" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+A `limit` or `offset` outside the allowed range is refused with `422`. The response is a plain JSON array; there is no total count.
+
 ## Validation errors (422)
 
 ```json

@@ -10,10 +10,10 @@ keywords: ["Dollr checkout session", "Dollr payment execution", "Dollr API"]
 
 ## Session
 
-A **session** declares intent to run an operation: **checkout** (collect) or **payout**. Create a session against a payment source (invoice, order, or checkout-created source), then execute it before the session expires.
+A **session** declares intent to run an operation: **checkout** (collect) or **refund**. Payouts and transfers are made in the dashboard and have no API session. Create a session against a payment source (invoice, order, or checkout-created source), then execute it before the session expires.
 
 <Note>
-**API Reference:** [Checkout session](/api-reference/sessions/create-checkout-session) · [Payout session](/api-reference/sessions/create-payout-session)
+**API Reference:** [Checkout session](/api-reference/sessions/create-checkout-session) · [Refund session](/api-reference/sessions/create-refund-session)
 </Note>
 
 <Info>
@@ -31,7 +31,7 @@ An **execution** submits an active session and moves funds.
 - `currency`
 - `reference_id` — UUID v4 you generate **before** the HTTP call
 
-**Payout** requires `session_id`, `payout_account_id`, `reference_id`, and `passcode` (merchant verification with device metadata).
+**Refund** requires `session_id`, `reference_id`, and `passcode` (merchant verification with device metadata).
 
 <Warning>
 `reference_id` is your idempotency key. If the network fails, poll status with the **same** `reference_id` before retrying. Never mint a new UUID until you confirm the original attempt did not land.

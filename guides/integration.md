@@ -1,14 +1,14 @@
 ---
 title: "Integration Guide"
-description: "End-to-end walkthrough of collection and payout flows."
+description: "End-to-end walkthrough of the collection flow, and how to follow payouts made in the dashboard."
 
 icon: "map"
 
 
-keywords: ["Dollr API integration guide", "Dollr collect API", "Dollr payout API"]
+keywords: ["Dollr API integration guide", "Dollr collect API", "Dollr payout"]
 ---
 
-**API Reference flows:** [Collect](/api-reference/executions/collect) · [Payout](/api-reference/executions/payout)
+**API Reference flows:** [Collect](/api-reference/executions/collect)
 
 For **hosted checkout** (customer pays on a Dollr page with mobile money or card), see [Hosted checkout](/guides/hosted-checkout) — you can skip payment-account registration and server-side execution.
 
@@ -164,39 +164,11 @@ GET /v1/orders/receipt/number/{order_number}
 
 ## Issue a Payout
 
-### Step 1 — Authenticate
+Payouts are made in the dashboard only: a signed-in person confirms each one with their passcode at [merchant.heydollr.app](https://merchant.heydollr.app). There is no API call that opens or confirms a payout. See [Payouts](/guides/payout-with-nodejs).
 
-Obtain a Bearer token via `POST /v1/jwt/client/obtain/token`.
+Your integration can still follow a payout made in the dashboard.
 
-### Step 2 — Ensure Recipient Exists
-
-Confirm the recipient has a Party and Counterparty record, or create them.
-
-### Step 3 — Create a Payment Account for the Recipient
-
-```http
-POST /v1/payment-accounts/create?operation_type=PAYOUT
-```
-
-Register the beneficiary's mobile wallet. Use [MMO prediction](/api/predictions) to resolve `method` and `provider` from phone.
-
-### Step 4 — Create a Payout Session
-
-```http
-POST /v1/sessions/payout
-```
-
-Pass `payout_account_id`, `amount`, and `currency`. The response includes `expires_at` and the debiting `wallet_id`.
-
-### Step 5 — Execute the Payout
-
-```http
-POST /v1/executions/payout
-```
-
-Pass `session_id`, `payout_account_id`, a freshly generated `reference_id` (UUID v4), and **`passcode`** (merchant verification with device metadata). Set up your passcode in the merchant portal — see [Payout passcode errors](/knowledge-base/payout-passcode-error) and [Payout with Node.js](/guides/payout-with-nodejs).
-
-### Step 6 — Monitor Status
+### Monitor Status### Step 6 — Monitor Status
 
 ```http
 GET /v1/status/payout/{reference_id}

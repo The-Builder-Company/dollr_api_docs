@@ -1,6 +1,6 @@
 ---
 title: "Session Expired or Invalid"
-description: "Fix checkout, payout, transfer, or refund session errors before execution."
+description: "Fix checkout or refund session errors before execution."
 
 icon: "clock"
 
@@ -16,7 +16,8 @@ Execution failed because the `session_id` is missing, expired, or does not match
 
 Other causes:
 
-- Using a payout session ID with `executions/collection`
+- Using a refund session ID with `executions/collection`
+- Executing a refund session more than **30 minutes** after creating it (`expires_at` on the session response)
 - Wrong `source_id` / `source_type` on checkout session create
 - Invoice still `IDLE` (not published)
 
@@ -32,7 +33,7 @@ Other causes:
     Invoice/order should be `ACTIVE` — `PUT /v1/invoices/publish/:id` when using document-first flow.
   </Step>
   <Step title="Create a new session">
-    `POST /v1/sessions/checkout` (or payout/transfer/refund) immediately before execute.
+    `POST /v1/sessions/checkout` (or refund) immediately before execute.
   </Step>
   <Step title="Execute with a new reference_id">
     New session → new UUID v4 `reference_id` for the execution attempt.

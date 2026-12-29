@@ -50,7 +50,7 @@ All currency codes follow ISO 4217 — three uppercase letters (e.g., `USD`, `LR
 ## E
 
 **Execution**
-The API call that triggers actual movement of funds. Executions require an active [Session](#session) and a unique [Reference ID](#reference-id). Four execution types exist: `COLLECTION`, `PAYOUT`, `TRANSFER`, `REFUND`. See the [Executions](/api/executions) page.
+The API call that triggers actual movement of funds. Executions require an active [Session](#session) and a unique [Reference ID](#reference-id). Two execution types can be run through the API: `COLLECTION` and `REFUND`. Payouts and transfers are confirmed in the dashboard. See the [Executions](/api/executions) page.
 
 **ExecutionResponse**
 The response object returned by all execution and status endpoints. Contains `reference_id`, `status`, `operation_type`, `payer_amount`, `payee_amount`, `provider_transaction_id`, and gateway/wallet messages.
@@ -213,7 +213,7 @@ A post-payment document available once an invoice or order reaches `PAID` status
 A UUID v4 string you generate and supply with every execution call. This is your **idempotency key** — it identifies the transaction uniquely in Dollr's system. If a network error occurs, query `GET /v1/status/\{type\}/\{reference_id\}` with the original reference ID before generating a new one and retrying. Never reuse a reference ID for a different transaction.
 
 **Refund**
-An operation that returns funds to a customer from a previously completed collection. Requires creating a refund session with the original `original_payment_intent_id` and then executing via `POST /v1/executions/refund`.
+An operation that returns all or part of a completed collection to the customer who paid, the way the payment came in. Create a refund session with the payment's `reference_id` (`payment_reference_id`), then execute it with your passcode via `POST /v1/executions/refund`. See [Refunds](/concepts/transfer-and-refund#refund-send-a-payment-back).
 
 **Relationship Type**
 Describes how a counterparty relates to your merchant account:
@@ -225,7 +225,7 @@ Describes how a counterparty relates to your merchant account:
 ## S
 
 **Session**
-Declares payment intent before funds move. A session captures what you intend to do (checkout, payout, transfer, refund), with whom, and for how much. Sessions expire if not executed within the specified window. See [Sessions](/api/sessions).
+Declares payment intent before funds move. A session captures what you intend to do (checkout or refund through the API; payouts and transfers in the dashboard), with whom, and for how much. Sessions expire if not executed within the specified window. See [Sessions](/api/sessions).
 
 **Source Type**
 Specifies the type of document backing a checkout session or prediction:
@@ -242,7 +242,7 @@ Provider identifier for international credit and debit card payments.
 ## T
 
 **Transfer**
-An operation type that moves funds between Dollr wallets — from one merchant wallet to a counterparty's Dollr wallet. No external payment gateway involved.
+An operation type that moves funds between Dollr wallets — from your wallet to the Dollr wallet of one of your counterparties. No external payment gateway is involved, so it settles instantly: it succeeds, or it is refused and nothing moves. Transfers are made in the dashboard only. See [Transfers](/concepts/transfer-and-refund).
 
 ---
 
@@ -266,4 +266,4 @@ The compliance process confirming a merchant's identity (KYC for individuals, KY
 Payment method identifier for Dollr internal wallet balance. Used for transfers between platform wallets. Provider is `PLATFORM`.
 
 **Wallet**
-A Dollr-managed balance account tied to a merchant entity. Wallets hold funds in a specific currency. Statuses: `ACTIVE`, `RESTRICTED`, `FROZEN`, `CLOSED`. Payout sessions return `wallet_id` in the response (the debiting wallet); you do not send `wallet_id` when creating a payout session.
+A Dollr-managed balance account tied to a merchant entity. Wallets hold funds in a specific currency. Statuses: `ACTIVE`, `RESTRICTED`, `FROZEN`, `CLOSED`.

@@ -19,7 +19,7 @@ You reused a `reference_id` for a **new** payment attempt, or the API reports th
 
 ## How to identify
 
-1. You called `POST /v1/executions/collection` (or payout/transfer/refund)
+1. You called `POST /v1/executions/collection` (or refund)
 2. The network timed out or returned an ambiguous error
 3. You retried with a **new** `reference_id` while the first may still be `PROCESSING`
 

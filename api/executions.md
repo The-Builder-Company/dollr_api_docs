@@ -11,7 +11,7 @@ keywords: ["Dollr payment execution", "Dollr collect API", "Dollr API"]
 An **execution** submits a session and moves funds. All execution endpoints return an `ExecutionResponse`.
 
 <Note>
-**Try in API Reference:** [Collect](/api-reference/executions/collect) · [Payout](/api-reference/executions/payout)
+**Try in API Reference:** [Collect](/api-reference/executions/collect) · [Refund](/api-reference/executions/refund)
 </Note>
 
 <Info>
@@ -36,9 +36,13 @@ curl -X POST "https://api.heydollr.app/v1/executions/collection" \
   }'
 ```
 
-## Payout
+## Payout and transfer
 
-Requires `session_id`, `payout_account_id`, `reference_id`, and `passcode` (merchant verification). See [Payout with Node.js](/guides/payout-with-nodejs).
+There is no execution endpoint for payouts or transfers. Both are confirmed in the dashboard by a signed-in person with their passcode. See [Payouts](/guides/payout-with-nodejs) and [Transfers](/concepts/transfer-and-refund).
+
+## Refund
+
+Requires `session_id`, `reference_id`, and `passcode`. A refund of a payment made from a Dollr wallet is `SUCCESSFUL` at once. A refund through a mobile money operator or card network returns `PENDING`: the amount is held in your wallet until the provider confirms, and released if it fails. Repeating the same `reference_id` returns the refund already made. See [Refunds](/concepts/transfer-and-refund#refund-send-a-payment-back).
 
 ## Execution response
 

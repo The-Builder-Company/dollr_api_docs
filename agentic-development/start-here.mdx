@@ -42,7 +42,8 @@ Paste into your app repo as `.cursor/rules/dollr.mdc`, `CLAUDE.md`, or `AGENTS.m
 - Base URL: https://api.heydollr.app
 - Auth: POST /v1/jwt/client/obtain/token (client_id, client_secret) → Bearer token; expires_in is MINUTES
 - Secrets: server-side only
-- Executions: generate UUID v4 reference_id BEFORE POST /v1/executions/collection|payout|transfer|refund
+- Executions: generate UUID v4 reference_id BEFORE POST /v1/executions/collection|refund
+- Payouts and transfers: dashboard only, no API endpoint
 - On timeout: GET /v1/status/{type}/{reference_id} before retrying execute
 - MoMo: PROCESSING can last minutes — do not re-execute with a new reference_id
 - Docs: https://docs.heydollr.app/llms.txt
@@ -53,7 +54,7 @@ Paste into your app repo as `.cursor/rules/dollr.mdc`, `CLAUDE.md`, or `AGENTS.m
 | Goal | Doc |
 |------|-----|
 | First collection | [Quick Start](/quickstart) · [Collect Node](/guides/collect-with-nodejs) |
-| Payout | [Payout with Node.js](/guides/payout-with-nodejs) |
+| Payout | [Payouts](/guides/payout-with-nodejs) — dashboard only |
 | One-call checkout | [Collect via checkout](/guides/collect-via-checkout) |
 
 ## 5. Open the prompt library

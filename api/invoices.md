@@ -59,6 +59,8 @@ curl "https://api.heydollr.app/v1/invoices/list?currency=USD&status=ACTIVE" \
 
 Optional filters: `currency` (ISO 4217), `status`.
 
+Returns one page, newest first: 100 rows unless you ask otherwise. Use `limit` (1 to 200) and `offset` to read further — see [Pagination](/api-conventions#pagination).
+
 ## Retrieve
 
 By system ID:

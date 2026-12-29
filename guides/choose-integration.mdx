@@ -1,11 +1,11 @@
 ---
 title: "Choose Your Integration"
-description: "Pick the right Dollr API flow — hosted checkout, invoice collection, payouts, or realtime updates."
+description: "Pick the right Dollr API flow — hosted checkout, invoice collection, or realtime updates."
 
 icon: "route"
 
 
-keywords: ["Dollr API integration", "Dollr checkout", "Dollr invoice API", "Dollr payout API"]
+keywords: ["Dollr API integration", "Dollr checkout", "Dollr invoice API", "Dollr payout"]
 ---
 
 
@@ -37,7 +37,7 @@ Use this page to pick a starting path. Every flow uses the same [authentication]
 
 | Path | Best when | Start here |
 |------|-----------|------------|
-| **Payout** | Send to a mobile wallet or registered account | [Payout with Node.js](/guides/payout-with-nodejs) · [Integration guide](/guides/integration#issue-a-payout) |
+| **Payout** | Send to a mobile money number — dashboard only, not through the API | [Payouts](/guides/payout-with-nodejs) |
 
 ## Status updates
 
@@ -61,6 +61,6 @@ Optional: `GET /v1/predictions/mmo-provider-info` to infer MoMo operator from ph
     Mobile money and card on a Dollr payment page.
   </Card>
   <Card title="API Reference playground" icon="play" href="/api-reference/executions/collect">
-    Run collect, payout, and status calls interactively.
+    Run collect, refund, and status calls interactively.
   </Card>
 </CardGroup>

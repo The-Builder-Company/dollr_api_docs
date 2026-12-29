@@ -22,7 +22,7 @@ Attach [llms.txt](https://docs.heydollr.app/llms.txt) and the matching [stack gu
 Dollr API v1 — https://api.heydollr.app
 - OAuth client credentials; Bearer on protected routes; refresh token before expires_in (minutes).
 - Server-side secrets only (env vars). Never in frontend or mobile bundles.
-- Executions require UUID v4 reference_id generated BEFORE the HTTP call; store it; on failure poll GET /v1/status/{collection|payout|transfer|refund}/{reference_id} before retrying.
+- Executions require UUID v4 reference_id generated BEFORE the HTTP call; store it; on failure poll GET /v1/status/{collection|refund}/{reference_id} before retrying. Payouts and transfers are dashboard-only: never call a payout or transfer endpoint.
 - MoMo payments may stay PROCESSING — do not re-execute with a new reference_id during PROCESSING.
 - Use OpenAPI https://api.heydollr.app/openapi.json — do not invent fields.
 - Markets: Liberia/Rwanda MoMo identifiers from docs; use GET /v1/predictions/mmo-provider-info when phone is known.
@@ -85,22 +85,7 @@ Dollr API v1 — https://api.heydollr.app
 
 ## Payout & money out
 
-<AccordionGroup>
-  <Accordion title="Payout to mobile wallet (Node.js)">
-    **Use when:** Sending funds to a verified recipient wallet.
-
-    ```text
-    [GUARDRAILS BLOCK]
-
-    Task: [TASK — e.g. "Payout $100 USD to beneficiary MTN wallet in Liberia"]
-
-    Merchant must be fully verified (handle 403).
-    Flow: payment account PAYOUT → sessions/payout → executions/payout → poll status/payout/:reference_id
-
-    Follow: https://docs.heydollr.app/guides/payout-with-nodejs
-    ```
-  </Accordion>
-</AccordionGroup>
+Payouts and transfers are made in the dashboard only, by a signed-in person with their passcode. There is no API flow to prompt for; an agent should not try to build one. See [Payouts](/guides/payout-with-nodejs).
 
 ---
 
@@ -111,7 +96,7 @@ Dollr API v1 — https://api.heydollr.app
     ```text
     [GUARDRAILS BLOCK]
 
-    We called POST /v1/executions/collection (or payout) and the HTTP client timed out or returned 5xx.
+    We called POST /v1/executions/collection (or refund) and the HTTP client timed out or returned 5xx.
     Stored reference_id: [PASTE UUID]
 
     Task: Write recovery logic: poll status first; only retry execute if status proves the payment did not land.

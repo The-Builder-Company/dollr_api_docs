@@ -1,91 +1,180 @@
 ---
 title: "Transfers & Refunds"
-description: "Overview of wallet transfers and payment refunds — prerequisites and API entry points."
+description: "How wallet-to-wallet transfers work in the dashboard, and how to refund a completed payment in full or in part."
 
 icon: "rotate-left"
 
 
-keywords: ["Dollr transfer API", "Dollr refund API", "Dollr wallet transfer"]
+keywords: ["Dollr transfer", "Dollr refund API", "Dollr wallet transfer"]
 ---
 
-<Note>
-Full step-by-step guides for transfers and refunds are not yet published. Use this page for prerequisites and the **API Reference** tab for request/response fields.
-</Note>
+## Transfer (wallet to wallet)
 
-Both flows follow the same **session → execute → poll status** pattern as collections and payouts.
+Move funds from your Dollr wallet to the Dollr wallet of one of your counterparties. No mobile money operator or card network is involved, so a transfer is settled the moment it is confirmed.
 
-## Transfer (wallet to counterparty)
+<Warning>
+**Transfers are made in the dashboard only.** A signed-in person confirms each one with their passcode at [merchant.heydollr.app](https://merchant.heydollr.app). There is no API call that opens or confirms a transfer.
+</Warning>
 
-Move funds from your Dollr wallet to a counterparty's wallet.
+### What you need
+
+- Fully verified merchant account
+- A funded Dollr wallet in the transfer currency
+- A recipient counterparty that belongs to your account
+- The recipient must already be on Dollr with a wallet in that currency. A counterparty who is only a phone number cannot receive a transfer; send them a [payout](/guides/payout-with-nodejs) instead.
+
+### Send a transfer
+
+1. Sign in to [merchant.heydollr.app](https://merchant.heydollr.app) and choose your organization.
+2. Open **Transfers**.
+3. Choose the recipient, enter the amount, and review the total.
+4. Confirm with your passcode.
+
+The whole transfer happens in one step, so the result is final: it either succeeds, or it is refused and nothing moves. There is no pending state.
+
+### Follow a transfer from your own system
+
+- **Webhooks** — subscribe an endpoint to `transfer.succeeded` (sent to the sender) and `transfer.received` (sent to the recipient).
+- **Status** — `GET /v1/status/transfer/{reference_id}` returns the state of a transfer.
+
+---
+
+## Refund (send a payment back)
+
+Return all or part of a completed payment to the customer who made it. The money goes back the way it came: a mobile money payment is refunded to the number that paid, a card payment to the card, and a payment from a Dollr wallet to that wallet.
 
 ### Prerequisites
 
 - Fully verified merchant account
-- Funded source **wallet** (`wallet_id`)
-- Recipient [counterparty](/api/counterparties) with relationship type (e.g. `BENEFICIARY`)
+- The `reference_id` of the payment, the one you sent when you executed the collection
+- The payment must be complete (`SUCCESSFUL`) and collected by your account
+- A wallet balance, in the payment's currency, that covers the refund
+- Merchant **passcode** (required on execute)
 
 ### Flow
 
 | Step | Endpoint |
 |------|----------|
-| 1. Create session | `POST /v1/sessions/transfer` |
-| 2. Execute | `POST /v1/executions/transfer` |
-| 3. Poll status | `GET /v1/status/transfer/{reference_id}` |
+| 1. See what can be refunded (optional) | `GET /v1/sessions/refund/summary/{payment_reference_id}` |
+| 2. Create session | `POST /v1/sessions/refund` |
+| 3. Execute | `POST /v1/executions/refund` |
+| 4. Follow the outcome | `GET /v1/status/refund/{reference_id}` or the `refund.succeeded` / `refund.failed` webhooks |
 
-### Session payload (required)
+### What can be refunded
+
+```bash
+curl "https://api.heydollr.app/v1/sessions/refund/summary/7f0c2a52-5f0e-4a53-9d3c-0a6a3f1f1f10" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```json
+{
+  "payment_reference_id": "7f0c2a52-5f0e-4a53-9d3c-0a6a3f1f1f10",
+  "currency": "LRD",
+  "payment_amount": 960.0,
+  "refunded_amount": 400.0,
+  "pending_amount": 0.0,
+  "refundable_amount": 560.0,
+  "payer_amount": 583.34
+}
+```
 
 | Field | Description |
 |-------|-------------|
-| `from_wallet_id` | Your Dollr wallet to debit |
-| `to_counterparty_id` | Recipient counterparty |
-| `amount` | Positive amount |
-| `currency` | ISO 4217 |
-| `expires_at` | Session expiry (ISO 8601) |
+| `payment_amount` | What you received for the payment |
+| `refunded_amount` | Already sent back |
+| `pending_amount` | In a refund that has not finished yet |
+| `refundable_amount` | What a new refund can still be for |
+| `payer_amount` | What the customer would get if you refunded everything still refundable |
+
+### Session payload
+
+| Field | Description |
+|-------|-------------|
+| `payment_reference_id` | The `reference_id` of the completed payment |
+| `amount` | Optional. How much of what you received to send back. Leave it out to refund everything still refundable |
+| `reason` | Optional note, up to 200 characters. Sent to the customer's provider with the refund |
+
+```bash
+curl -X POST "https://api.heydollr.app/v1/sessions/refund" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"payment_reference_id": "7f0c2a52-5f0e-4a53-9d3c-0a6a3f1f1f10", "amount": 400, "reason": "Wrong item"}'
+```
+
+The session answers with `id`, `amount`, `currency`, `expires_at` and `payer_amount`, the amount the customer will get back and the amount that will leave your wallet. A session is a quote: it holds nothing, and it is valid for **30 minutes**.
+
+### How much the customer gets
+
+`amount` is counted against what **you received**. The customer gets that amount plus its share of any fee they paid on top of the original payment, so refunding a payment in full always returns exactly what the customer paid.
+
+| Original payment | You refund | Customer gets back |
+|------------------|-----------|--------------------|
+| Customer paid 1,000, you received 960 | 960 (all of it) | 1,000 |
+| Customer paid 1,000, you received 960 | 480 (half) | 500 |
+| Customer paid 1,000, you received 1,000 | 250 | 250 |
+
+Fees Dollr and the provider charged on the original payment are not returned to you.
 
 ### Execution payload
 
 | Field | Description |
 |-------|-------------|
 | `session_id` | From session create |
-| `reference_id` | UUID v4 (generate before HTTP call) |
+| `reference_id` | UUID v4 for this refund (generate and store before the HTTP call) |
+| `passcode` | Merchant verification — see [Passcode payload](/knowledge-base/payout-passcode-error#required-payload-shape) |
 
-**API Reference:** [Transfer session](/api-reference/sessions/create-transfer-session) · [Transfer](/api-reference/executions/transfer)
+```bash
+curl -X POST "https://api.heydollr.app/v1/executions/refund" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "30",
+    "reference_id": "b1a3c1de-0d52-4c0a-8f2e-6a3f0a9d2c11",
+    "passcode": {
+      "token": { "phone": "231771234567", "code": "your-passcode" },
+      "device": {
+        "name": "Refund Server",
+        "type": "SERVER",
+        "platform": "NODE",
+        "user_agent": "my-app/1.0",
+        "client_ip": "203.0.113.10"
+      }
+    }
+  }'
+```
 
----
+### What you get back
 
-## Refund (reverse a collection)
+- **`SUCCESSFUL`** — the customer has the money. Refunds of payments made from a Dollr wallet finish in this one step.
+- **`PENDING`** — the refund is with the mobile money operator or card network. `payer_amount` is held in your wallet and leaves it when the provider confirms. If the provider reports a failure, the hold is released and the refund becomes `FAILED`.
+- **`FAILED`** — the provider refused the refund. Nothing left your wallet, and the amount can be refunded again.
 
-Return funds to a customer from a previously completed payment.
+Follow a `PENDING` refund with [status](/api/status) or the `refund.succeeded` and `refund.failed` webhooks. Do not send it again under a new `reference_id`.
 
-### Prerequisites
+### Rules
 
-- Fully verified merchant account
-- Original payment intent ID from the completed collection
-- Sufficient balance to cover refund amount
+- Several partial refunds are allowed, up to what you received. The total can never go over it.
+- **One refund at a time per payment.** While a refund is `PENDING`, a second refund of the same payment is refused with **409**.
+- A refund is in the payment's currency and comes out of your wallet in that currency.
+- A payment collected in one currency and settled to you in another cannot be refunded through the API yet.
 
-### Flow
+### Retrying safely
 
-| Step | Endpoint |
-|------|----------|
-| 1. Create session | `POST /v1/sessions/refund` |
-| 2. Execute | `POST /v1/executions/refund` |
-| 3. Poll status | `GET /v1/status/refund/{reference_id}` |
+`reference_id` is your idempotency key. Sending the same `reference_id` for the same session again returns the refund already made, in whatever state it has reached; the customer is never refunded twice. If a response is lost, or you receive a **502** saying the refund could not be confirmed, repeat the request with the **same** `reference_id`.
 
-### Session payload (required)
+### Errors
 
-| Field | Description |
-|-------|-------------|
-| `original_payment_intent_id` | Integer ID from the original successful collection |
-| `amount` | Refund amount (partial or full) |
-| `expires_at` | Session expiry |
-| `reason` | Optional note |
-
-### Execution payload
-
-| Field | Description |
-|-------|-------------|
-| `session_id` | From session create |
-| `reference_id` | UUID v4 |
+| Status | Meaning | What to do |
+|--------|---------|------------|
+| 400 | The amount is more than can still be refunded, or the payment is already refunded in full | Read the [summary](#what-can-be-refunded) and refund up to `refundable_amount` |
+| 400 | The payment is not complete, or was settled in a different currency | Only completed same-currency payments can be refunded |
+| 400 `insufficient_funds` | Your balance does not cover the refund | Fund the wallet, then execute the same session again before it expires |
+| 401 | Passcode wrong | See [Passcode errors](/knowledge-base/payout-passcode-error) |
+| 403 | Session expired or already used | Create a new session |
+| 404 | Payment or session not found for your account | Check the reference and the credentials used |
+| 409 | Another refund of this payment is in progress, or `reference_id` was used for another payment | Wait for the first refund to finish; use a new UUID for a new refund |
+| 502 | Outcome could not be confirmed | Retry with the same `reference_id` |
 
 **API Reference:** [Refund session](/api-reference/sessions/create-refund-session) · [Refund](/api-reference/executions/refund)
 
@@ -95,12 +184,10 @@ Return funds to a customer from a previously completed payment.
 
 | ID | How to obtain |
 |----|----------------|
-| `wallet_id` | Returned on payout session create; visible in merchant portal wallet section |
-| `original_payment_intent_id` | From collection execution response or transaction history in merchant portal |
-| `to_counterparty_id` | [Create counterparty](/api/counterparties) linked to recipient party |
+| `payment_reference_id` | The `reference_id` you sent when executing the collection; also shown on the payment in the merchant portal |
 
 ## Related
 
 - [Sessions & executions](/concepts/sessions-and-executions)
-- [Payout with Node.js](/guides/payout-with-nodejs) — similar session/execute pattern
+- [Payouts](/guides/payout-with-nodejs) — also made in the dashboard
 - [Forbidden 403](/knowledge-base/forbidden-403-unverified)

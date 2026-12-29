@@ -482,7 +482,7 @@ Use the invoice or order system ID from your published source.
 
 ### Payouts
 
-- [Payout with Node.js](/guides/payout-with-nodejs)
+- [Payouts](/guides/payout-with-nodejs) — made in the dashboard
 
 ### More guides
 
