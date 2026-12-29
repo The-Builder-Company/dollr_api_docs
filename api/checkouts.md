@@ -26,7 +26,8 @@ Request body uses `source_kind`; session and execution calls use `source_type` f
 |-------|-------------|
 | `mode` | `HOSTED` for Dollr-hosted payment page |
 | `source_kind` | `INVOICE` or `ORDER` |
-| `party_phone` | Payer phone (E.164 without `+`) |
+| `party_phone` | Payer phone (E.164 without `+`). Not needed with `counterparty_id` |
+| `party_name` | Payer name. Not needed with `counterparty_id` |
 | `currency` | ISO 4217 code |
 | `items` | Line items (`name`, `currency`, `amount`) |
 
@@ -76,7 +77,20 @@ Use **`url`** for customer redirects. `hosted_path_or_token` is for internal Dol
 
 ## Optional fields
 
-`party_name`, `party_email`, `party_relationship`, `reference_id`, `note`, `due_date`, `expires_at`, `counterparty_id`.
+`party_email`, `party_relationship`, `reference_id`, `note`, `due_date`, `expires_at`, `counterparty_id`.
+
+## How the payer is matched
+
+Dollr looks only among your own customers.
+
+1. **With `counterparty_id`**, that customer is used, and the payer fields can be left out.
+2. **By phone.** A customer with the same `party_phone` is used, even if the name you send is different. If several share the phone, the one with the same name is used.
+3. **By email**, for a customer saved without a phone.
+4. **Otherwise** a new customer is created.
+
+Missing details are filled in; saved details are never replaced. To correct one, see [Correct a name or email](/api/parties#correct-a-name-or-email).
+
+If you send `counterparty_id` with a phone or email that belongs to another of your customers, the request fails with `400` and `type: "party_identity_mismatch"`. Send details that belong to one person, or only the `counterparty_id`.
 
 ## Related
 

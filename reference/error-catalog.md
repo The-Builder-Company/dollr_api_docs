@@ -68,7 +68,8 @@ Inspect the `detail` array. Each item has `loc`, `msg`, and `type`.
 | Invoice not publishable       | `422` / `404` | Still `IDLE` or wrong ID                     | `PUT /v1/invoices/publish/{id}` when ready                  |
 | Execution rejected — session  | `422`         | Session not `ACTIVE` or wrong operation type | Match session type to execution (`checkout` → `collection`) |
 | Source `CANCELED`             | `422`         | Invoice/order canceled                       | Create a new source; do not execute against canceled IDs    |
-| Party / counterparty mismatch | `422`         | IDs from another merchant                    | Use IDs returned under your authenticated merchant          |
+| Party not found when creating a counterparty | `404` | The party is not one of yours | Use the `id` returned by your own [party create](/api/parties) |
+| `party_identity_mismatch` on checkout | `400` | `counterparty_id` sent with a phone or email of another of your customers | Send details that belong to one person, or only the `counterparty_id` — see [How the payer is matched](/api/checkouts#how-the-payer-is-matched) |
 
 
 ---

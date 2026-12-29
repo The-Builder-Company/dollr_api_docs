@@ -112,7 +112,7 @@ curl -X POST "https://api.heydollr.app/v1/parties/create" \
     "fullname":     "Amara Kamara",
     "phone":        "231771234567",
     "email":        "amara@example.com",
-    "country_code": "LR"
+    "country_code": "LBR"
   }'
 ```
 
@@ -121,7 +121,7 @@ party = requests.post(f"{BASE_URL}/v1/parties/create", headers=headers, json={
     "fullname":     "Amara Kamara",
     "phone":        "231771234567",
     "email":        "amara@example.com",
-    "country_code": "LR",
+    "country_code": "LBR",
 }).json()
 
 party_id = party["id"]
@@ -134,7 +134,7 @@ const party = await fetch(`${BASE_URL}/v1/parties/create`, {
     fullname:     "Amara Kamara",
     phone:        "231771234567",
     email:        "amara@example.com",
-    country_code: "LR",
+    country_code: "LBR",
   }),
 }).then(r => r.json());
 
@@ -149,7 +149,7 @@ const partyId = party.id;
   "fullname": "Amara Kamara",
   "phone": "231771234567",
   "email": "amara@example.com",
-  "country_code": "LR",
+  "country_code": "LBR",
   "created_at": "2025-06-01T10:00:00Z",
   "updated_at": "2025-06-01T10:00:00Z"
 }
@@ -325,7 +325,7 @@ curl -X POST "https://api.heydollr.app/v1/payment-accounts/create?operation_type
     "provider":     "MTN_MOMO_LBR",
     "method":       "MTN_MOMO_LBR",
     "party_id":     42,
-    "country_code": "LR",
+    "country_code": "LBR",
     "insensitive_account_number": "231771234567"
   }'
 
@@ -369,7 +369,7 @@ account = requests.post(
         "provider":                   provider,
         "method":                     payment_method,
         "party_id":                   party_id,
-        "country_code":               "LR",
+        "country_code":               "LBR",
         "insensitive_account_number": "231771234567",
     },
 ).json()
@@ -408,7 +408,7 @@ const account = await fetch(
       provider:                   mmo.gateway_provider,
       method:                     mmo.payment_method,
       party_id:                   partyId,
-      country_code:               "LR",
+      country_code:               "LBR",
       insensitive_account_number: "231771234567",
     }),
   }

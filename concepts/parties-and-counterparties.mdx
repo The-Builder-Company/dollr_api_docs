@@ -17,6 +17,10 @@ A **party** is a contact record — a person or entity identified by name, phone
 
 Use parties for anyone you collect from or pay out to.
 
+## Your customers are your own
+
+Parties belong to your merchant account. Other merchants on Dollr cannot see or change them, and what they save about the same person never reaches you. A phone number or email used by another merchant's customer can always be used for yours.
+
 ## Counterparty
 
 A **counterparty** links a party to **your merchant account** with a relationship type:
@@ -40,7 +44,7 @@ Invoices and orders in the document-first flow require a `counterparty_id`.
 
 ## Checkout shortcut
 
-`POST /v1/checkouts/create` can create or match party and counterparty from payer details in one request. See [Collect via checkout](/guides/collect-via-checkout) or [Hosted checkout](/guides/hosted-checkout).
+`POST /v1/checkouts/create` can create or match party and counterparty from payer details in one request. It looks only among your own customers — see [How the payer is matched](/api/checkouts#how-the-payer-is-matched), [Collect via checkout](/guides/collect-via-checkout) or [Hosted checkout](/guides/hosted-checkout).
 
 <Info>
 Customers do **not** need a Dollr account to pay via a payment link — they complete payment in the browser with mobile money or card.
