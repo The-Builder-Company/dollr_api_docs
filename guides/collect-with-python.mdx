@@ -46,7 +46,7 @@ End-to-end **invoice collection** with `requests`. For cURL and Node.js in paral
     ```python
     party = requests.post(f"{BASE_URL}/v1/parties/create", headers=headers, json={
         "fullname": "Amara Kamara", "phone": "231771234567",
-        "email": "amara@example.com", "country_code": "LR",
+        "email": "amara@example.com", "country_code": "LBR",
     }).json()
 
     cp = requests.post(f"{BASE_URL}/v1/counterparties/create", headers=headers, json={
@@ -83,7 +83,7 @@ End-to-end **invoice collection** with `requests`. For cURL and Node.js in paral
         json={
             "account_name": "Amara MTN Wallet",
             "provider": "MTN_MOMO_LBR", "method": "MTN_MOMO_LBR",
-            "party_id": party["id"], "country_code": "LR",
+            "party_id": party["id"], "country_code": "LBR",
             "insensitive_account_number": "231771234567",
         },
     ).json()

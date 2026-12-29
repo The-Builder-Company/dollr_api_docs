@@ -68,7 +68,7 @@ DOLLR_CLIENT_SECRET = env("DOLLR_CLIENT_SECRET")
 
     party = requests.post(f"{client.base}/v1/parties/create", headers=h, json={
         "fullname": "Amara Kamara", "phone": "231771234567",
-        "country_code": "LR",
+        "country_code": "LBR",
     }, timeout=30).json()
 
     cp = requests.post(f"{client.base}/v1/counterparties/create", headers=h, json={

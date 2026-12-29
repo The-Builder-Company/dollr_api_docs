@@ -30,6 +30,23 @@ Release notes for the [Dollr Open API](https://api.heydollr.app) and [developer 
   Subscribe to updates: [changelog RSS](/changelog/rss.xml)
 </Accordion>
 
+<Update label="December 2026" description="Your customers are your own" tags={["API", "Dashboard"]}>
+  ### Changed
+
+  * **Each merchant has their own customer records.** What another merchant saves about the same person no longer reaches you, and yours never reaches them. See [Parties](/api/parties#your-customers-are-your-own).
+  * **`POST /v1/parties/create` can be sent again.** The same phone and name returns the party you already have. The same phone with another name creates a new one.
+  * **Checkout matches only your own customers.** See [How the payer is matched](/api/checkouts#how-the-payer-is-matched).
+
+  ### Added
+
+  * **Edit a customer's name or email** in the dashboard, under Customers.
+
+  ### Fixed
+
+  * A phone number or email saved by another merchant no longer stops you from adding a customer.
+  * The examples in these docs sent `country_code` as `LR`, which the API refuses. They now send `LBR`.
+</Update>
+
 <Update label="December 2026" description="Refunds return what you received" tags={["API"]}>
   ### Changed
 

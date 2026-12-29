@@ -41,7 +41,7 @@ curl -X POST "https://api.heydollr.app/v1/payment-accounts/create?operation_type
     "provider": "MTN_MOMO_LBR",
     "method": "MTN_MOMO_LBR",
     "party_id": 42,
-    "country_code": "LR",
+    "country_code": "LBR",
     "insensitive_account_number": "231771234567"
   }'
 ```

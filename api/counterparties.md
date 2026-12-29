@@ -42,7 +42,9 @@ curl -X POST "https://api.heydollr.app/v1/counterparties/create" \
   -d '{"relationship_type": "CUSTOMER", "party_id": 42}'
 ```
 
-`party_id` is optional in the API if Dollr can resolve the party another way — for document-first flows, always pass `party_id` from [party create](/api/parties).
+Always send `party_id`, the `id` from [party create](/api/parties). It must be one of your own parties; any other id answers `404`.
+
+Sending the same party and relationship again returns the counterparty you already have. One party can have several relationships, such as customer and supplier.
 
 ## List
 
@@ -72,6 +74,8 @@ curl -X PUT "https://api.heydollr.app/v1/counterparties/update/15" \
   -H "Content-Type: application/json" \
   -d '{"relationship_type": "SUPPLIER"}'
 ```
+
+This changes the relationship only. To correct a name or email, see [Correct a name or email](/api/parties#correct-a-name-or-email).
 
 ## Related
 
