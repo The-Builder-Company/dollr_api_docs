@@ -75,7 +75,7 @@ curl "https://api.heydollr.app/v1/sessions/refund/summary/7f0c2a52-5f0e-4a53-9d3
   "refunded_amount": 400.0,
   "pending_amount": 0.0,
   "refundable_amount": 560.0,
-  "payer_amount": 583.34
+  "payer_amount": 560.0
 }
 ```
 
@@ -106,15 +106,15 @@ The session answers with `id`, `amount`, `currency`, `expires_at` and `payer_amo
 
 ### How much the customer gets
 
-`amount` is counted against what **you received**. The customer gets that amount plus its share of any fee they paid on top of the original payment, so refunding a payment in full always returns exactly what the customer paid.
+The customer gets exactly the `amount` you refund, and the same amount leaves your wallet. The most you can refund is what **you received** for the payment. The fees on the original payment are not refunded, so when a fee was taken, a full refund is less than the customer paid.
 
 | Original payment | You refund | Customer gets back |
 |------------------|-----------|--------------------|
-| Customer paid 1,000, you received 960 | 960 (all of it) | 1,000 |
-| Customer paid 1,000, you received 960 | 480 (half) | 500 |
+| Customer paid 1,000, you received 960 | 960 (all of it) | 960 |
+| Customer paid 1,000, you received 960 | 480 (half) | 480 |
 | Customer paid 1,000, you received 1,000 | 250 | 250 |
 
-Fees Dollr and the provider charged on the original payment are not returned to you.
+Fees Dollr and the provider charged on the original payment are not returned to you or to the customer.
 
 ### Execution payload
 
