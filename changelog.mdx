@@ -30,6 +30,12 @@ Release notes for the [Dollr Open API](https://api.heydollr.app) and [developer 
   Subscribe to updates: [changelog RSS](/changelog/rss.xml)
 </Accordion>
 
+<Update label="December 2026" description="Refunds return what you received" tags={["API"]}>
+  ### Changed
+
+  * **A refund sends back only what you received.** The customer gets exactly the `amount` you refund, and the same amount leaves your wallet. Before, the customer also got a share of the original fees, paid from your wallet. `payer_amount` now equals the amount refunded. See [How much the customer gets](/concepts/transfer-and-refund#how-much-the-customer-gets).
+</Update>
+
 <Update label="December 2026" description="Paged lists" tags={["API"]}>
   ### Added
 
