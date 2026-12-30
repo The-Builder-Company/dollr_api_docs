@@ -128,6 +128,8 @@ Query your backend or call `GET /v1/status/source` to confirm payment before ful
 GET /v1/status/source?source_type=INVOICE&source_id={source_id}
 ```
 
+Once the status is `PAID`, the response includes `payment_reference_id`. Save it: you need it to [refund the payment](/concepts/transfer-and-refund#find-the-payment-reference).
+
 ## Receipt link
 
 After payment, fetch a receipt URL for the customer:

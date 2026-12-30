@@ -160,7 +160,7 @@ Show the customer who they are paying: you on `INTEGRATOR` payments, the seller 
 You need it to read, release or refund the payment.
 
 - **Direct:** it is the UUID you sent when you charged the customer.
-- **Hosted:** it is `data.reference_id` in the `payment.succeeded` webhook. Find your checkout by matching both `data.source_type` and `data.source_id` to the values you got when you created it.
+- **Hosted:** it is `data.reference_id` in the `payment.succeeded` webhook. Find your checkout by matching both `data.source_type` and `data.source_id` to the values you got when you created it. It is also `payment_reference_id` in `GET /v1/status/source` once the status is `PAID`.
 
 <Warning>
 The `reference_id` you can send on `POST /v1/checkouts/create` is your own label for the checkout. It is not the payment's `reference_id`, and it does not work for releases or refunds.
