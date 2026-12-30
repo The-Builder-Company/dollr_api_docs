@@ -87,11 +87,14 @@ This example is a 100 USD payment with 90 USD for sellers and a 10 USD integrato
 
 | `fee_bearer` | Responsible party | Paid with | Customer pays | Sellers get | You get |
 |---|---|---|---|---|---|
-| `PAYER` | Either | Mobile money | 103.06 | 90.00 | 10.00 |
+| `PAYER` | Either | MTN | 103.17 | 90.00 | 10.00 |
+| `PAYER` | Either | Orange | 103.59 | 90.00 | 10.00 |
 | `PAYER` | Either | Card | 106.92 | 90.00 | 10.00 |
-| `PAYEE` | `INTEGRATOR` | Mobile money | 100.00 | 90.00 | 7.00 |
+| `PAYEE` | `INTEGRATOR` | MTN | 100.00 | 90.00 | 6.90 |
+| `PAYEE` | `INTEGRATOR` | Orange | 100.00 | 90.00 | 6.50 |
 | `PAYEE` | `INTEGRATOR` | Card | 100.00 | 90.00 | 3.30 |
-| `PAYEE` | `SELLER` | Mobile money | 100.00 | 87.00 | 10.00 |
+| `PAYEE` | `SELLER` | MTN | 100.00 | 86.90 | 10.00 |
+| `PAYEE` | `SELLER` | Orange | 100.00 | 86.50 | 10.00 |
 | `PAYEE` | `SELLER` | Card | 100.00 | 83.30 | 10.00 |
 
 The amounts are examples, and your rates can differ. Use [Predictions](/api/predictions) to get the exact fees for a payment.
