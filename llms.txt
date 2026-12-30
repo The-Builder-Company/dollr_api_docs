@@ -59,7 +59,7 @@ Detect MoMo operator from phone: `GET /v1/predictions/mmo-provider-info?phone={e
 6. `POST /v1/payment-accounts/create?operation_type=COLLECTION`
 7. `POST /v1/sessions/checkout`
 8. `POST /v1/executions/collection` (with stored `reference_id`)
-9. `GET /v1/status/collection/{reference_id}` until `COMPLETED` or `FAILED`
+9. `GET /v1/status/collection/{reference_id}` until `SUCCESSFUL` or `FAILED`
 
 **Quick Start:** https://docs.heydollr.app/quickstart  
 **Choose integration:** https://docs.heydollr.app/guides/choose-integration  
@@ -77,9 +77,9 @@ Detect MoMo operator from phone: `GET /v1/predictions/mmo-provider-info?phone={e
 
 ## Status models (do not conflate)
 
-- **Execution:** `PENDING` → `PROCESSING` → `COMPLETED` | `FAILED`
+- **Execution:** `PENDING` → `SUCCESSFUL` | `FAILED`
 - **Invoice/Order source:** `IDLE` → `ACTIVE` → `PROCESSING` → `PAID` | `CANCELED`
-- MoMo may stay `PROCESSING` for minutes — poll status; do not retry with a new `reference_id` during this window.
+- MoMo may stay `PENDING` for minutes — poll status; do not retry with a new `reference_id` during this window.
 
 **Status & incidents:** https://docs.heydollr.app/reference/status-and-incidents
 

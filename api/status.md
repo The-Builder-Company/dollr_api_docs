@@ -37,5 +37,5 @@ Prefer [Realtime status](/guides/realtime-status) for live checkout UIs instead 
 ## Related
 
 - [Status & incidents](/reference/status-and-incidents)
-- [Payment stuck in PROCESSING](/knowledge-base/payment-processing-status)
+- [Payment stuck in PENDING](/knowledge-base/payment-processing-status)
 

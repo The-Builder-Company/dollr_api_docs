@@ -48,7 +48,7 @@ Requires `session_id`, `reference_id`, and `passcode`. A refund of a payment mad
 
 | Field | Description |
 |-------|-------------|
-| `status` | `PENDING` → `PROCESSING` → `COMPLETED` \| `FAILED` |
+| `status` | `PENDING` → `SUCCESSFUL` \| `FAILED` |
 | `reference_id` | Your idempotency key |
 | `payer_amount` / `payee_amount` | Settled amounts |
 | `requires_action` | `true` when card 3DS is needed |
@@ -59,7 +59,7 @@ For card payments, when `requires_action` is `true`, complete authentication wit
 
 ## Execution status
 
-Mobile money may remain `PROCESSING` for several minutes. Do not re-execute during this window.
+Mobile money may remain `PENDING` for several minutes. Do not re-execute during this window.
 
 ## Related
 

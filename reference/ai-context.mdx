@@ -79,7 +79,7 @@ The docs site includes Mintlify’s **Assistant** panel on the right (header spa
 |---|------------------|
 | 1 | How do I collect a mobile money payment in Liberia with the Dollr API? |
 | 2 | What is the difference between Dollr invoices and orders, and when should I use each? |
-| 3 | How do I authenticate and avoid duplicate charges when a payment is PROCESSING? |
+| 3 | How do I authenticate and avoid duplicate charges when a payment is PENDING? |
 
 4. Optional: set a **deflection email** (e.g. `dev@heydollr.app`) when the assistant cannot answer.
 5. Optional: add **search domains** only if you want the assistant to pull public context outside the docs.
@@ -102,7 +102,7 @@ When implementing Dollr for production:
 
 1. **Auth** — OAuth client credentials; `expires_in` is in **minutes**; refresh before expiry.
 2. **Idempotency** — Generate UUID v4 `reference_id` **before** `POST /v1/executions/*`; poll status before retrying.
-3. **MoMo** — `PROCESSING` can last minutes; do not re-execute with a new `reference_id` during that window.
+3. **MoMo** — `PENDING` can last minutes; do not re-execute with a new `reference_id` during that window.
 4. **Secrets** — Server-side only; never in mobile apps or browser bundles.
 5. **Support payload** — Include `reference_id`, HTTP status, redacted request/response, `method`, `provider`, market.
 

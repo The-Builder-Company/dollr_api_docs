@@ -22,9 +22,9 @@ Always persist your `reference_id` before calling any execution endpoint. If the
 Treat `422 Unprocessable Entity` as a signal to fix your request payload. Inspect the `detail` array for field-level validation messages.
 
 
-**PROCESSING is not a failure**
+**PENDING is not a failure**
 
-Mobile money transactions may remain in `PROCESSING` for several minutes while the carrier confirms the payment. Do not cancel or retry during this window.
+Mobile money transactions may remain in `PENDING` for several minutes while the carrier confirms the payment. Do not cancel or retry during this window.
 
 
 **Refresh your Bearer token proactively**
@@ -109,7 +109,7 @@ def execute_with_retry(session_id, payment_account_id, currency, headers, max_re
             f"{BASE_URL}/v1/status/collection/{reference_id}",
             headers=headers,
         )
-        if status.ok and status.json().get("status") in ("COMPLETED", "PROCESSING"):
+        if status.ok and status.json().get("status") in ("SUCCESSFUL", "PENDING"):
             return status.json()
 
         time.sleep(delay)
@@ -147,7 +147,7 @@ async function executeWithRetry(sessionId, paymentAccountId, currency, token, ma
       headers: { Authorization: `Bearer ${token}` },
     }).then(r => r.json()).catch(() => null);
 
-    if (status?.status === "COMPLETED" || status?.status === "PROCESSING") {
+    if (status?.status === "SUCCESSFUL" || status?.status === "PENDING") {
       return status;
     }
 

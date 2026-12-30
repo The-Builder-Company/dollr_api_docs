@@ -1,6 +1,6 @@
 ---
 title: "Payment Status Patterns"
-description: "How to detect completed payments on your backend — polling, realtime keys, and what Dollr does not offer yet."
+description: "How to detect completed payments on your backend — webhooks, polling and realtime keys."
 
 icon: "bell"
 
@@ -8,20 +8,40 @@ icon: "bell"
 keywords: ["Dollr webhooks", "Dollr payment notifications", "Dollr polling", "Dollr realtime"]
 ---
 
-The Dollr Open API does **not** expose inbound HTTP webhooks for payment events. Choose a pattern below based on your architecture.
+Dollr can send your server a webhook when a payment succeeds or fails. You can also ask for the status yourself. Choose a pattern below based on your architecture.
 
 ## Option comparison
 
 | Pattern | Best for | Server load | Complexity |
 |---------|----------|-------------|------------|
+| **Webhooks** | Fulfilling orders on your backend, hosted or direct | Low | Medium |
 | **Hosted checkout + server verify** | Payment links, simple stores | Low | Low |
 | **Poll execution status** | API-embedded checkout, few payments | Medium | Low |
 | **Poll source status** | Hosted checkout success page | Low | Low |
 | **Realtime keys (Supabase)** | Live checkout UI in browser | Low server, client subscribes | Medium |
 
-There is no webhook URL to register in the Open API today. Do not wait for a push callback — implement one of the patterns below.
+Webhook endpoints are added in the dashboard, not through the API. Whichever pattern you choose, keep a reconciliation job (Pattern 5) for anything that was missed.
 
-## Pattern 1 — Hosted checkout (recommended)
+## Pattern 1 — Webhooks
+
+```
+1. Add your https:// URL under Webhooks in the dashboard
+2. Choose payment.succeeded and payment.failed
+3. Save the endpoint's secret on your server (it is shown once)
+4. On each request: check the signature, save the event unless you already
+   have its id, and answer 2xx within 10 seconds
+5. Fulfill from the saved event
+```
+
+Match the event to your order with `data.source_type` and `data.source_id`, or with `data.reference_id` if you executed the collection yourself. A failed payment is not always the end: the customer may try again.
+
+See [Check the signature](/guides/connect#check-the-signature) for sample code, and [Answer and retries](/guides/connect#answer-and-retries) for the retry schedule. Both work the same for every Dollr webhook, with or without Connect.
+
+<Warning>
+Never act on a webhook before checking its signature. Anyone can post to your URL.
+</Warning>
+
+## Pattern 2 — Hosted checkout (recommended)
 
 Customer pays on Dollr's page. Your backend verifies before fulfilling:
 
@@ -38,22 +58,22 @@ Never fulfill an order based on `success_url` redirect alone. The customer can c
 
 See [Hosted checkout — Fulfillment security](/guides/hosted-checkout#fulfillment-security).
 
-## Pattern 2 — Poll execution status (API-embedded)
+## Pattern 3 — Poll execution status (API-embedded)
 
 After `POST /v1/executions/collection`:
 
 ```
 1. Store reference_id in your DB before the HTTP call
 2. Poll GET /v1/status/collection/{reference_id} every 2–5s
-3. Stop on COMPLETED or FAILED
-4. Back off during PROCESSING (MoMo can take several minutes)
+3. Stop on SUCCESSFUL or FAILED
+4. Back off while PENDING (MoMo can take several minutes)
 ```
 
 Use a background job or queue — not a tight loop on the request thread.
 
 See [Payment processing status](/knowledge-base/payment-processing-status).
 
-## Pattern 3 — Realtime keys (browser)
+## Pattern 4 — Realtime keys (browser)
 
 For live UI updates while the customer waits on your checkout page:
 
@@ -63,9 +83,9 @@ For live UI updates while the customer waits on your checkout page:
 
 Your **backend** should still verify with `GET /v1/status/collection/{reference_id}` before fulfilling — treat realtime events as UX hints, not the sole source of truth.
 
-## Pattern 4 — Cron reconciliation
+## Pattern 5 — Cron reconciliation
 
-For high volume or missed callbacks:
+For high volume or missed webhooks:
 
 ```
 Every N minutes:
@@ -76,7 +96,7 @@ Every N minutes:
 
 ## Laravel / framework note
 
-Use polling or realtime keys — not webhooks. If your framework guide mentions webhooks, follow this page instead.
+Webhooks, polling and realtime keys work with any framework. For webhooks, turn off CSRF protection on that route only, and check the signature against the raw request body.
 
 ## Related
 

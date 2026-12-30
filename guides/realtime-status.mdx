@@ -15,7 +15,7 @@ keywords: ["Dollr payment status", "Dollr realtime API", "Dollr Supabase realtim
 </Note>
 
 <Info>
-The Dollr Open API does **not** expose inbound HTTP webhooks. For backend fulfillment, see [Payment status patterns](/guides/payment-status-patterns).
+Realtime keys are for live screens. To fulfill orders on your backend, use webhooks or polling: see [Payment status patterns](/guides/payment-status-patterns).
 </Info>
 
 ## When to use
@@ -130,7 +130,7 @@ Always persist `reference_id` before execute. Use realtime for **UX**; use statu
 
 ## Timeout guidance
 
-Subscribe for up to **30 seconds** after execute, then fall back to polling. MoMo payments may take several minutes in `PROCESSING`.
+Subscribe for up to **30 seconds** after execute, then fall back to polling. MoMo payments may take several minutes in `PENDING`.
 
 ## Related
 

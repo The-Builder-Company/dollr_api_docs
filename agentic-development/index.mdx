@@ -32,7 +32,7 @@ Use Cursor, Claude Code, Codex, or any coding agent to integrate Dollr faster wi
 2. **Attach context** — [llms.txt](https://docs.heydollr.app/llms.txt) plus the relevant [stack guide](/guides/collect-with-nodejs) or [Quick Start](/quickstart).
 3. **One flow per task** — collect *or* refund *or* checkout; not the entire API at once.
 4. **Idempotency** — UUID v4 `reference_id` **before** `POST /v1/executions/*`; poll status before retrying.
-5. **Two status models** — execution status vs invoice/order status; MoMo may stay `PROCESSING` for minutes.
+5. **Two status models** — execution status vs invoice/order status; MoMo may stay `PENDING` for minutes.
 6. **Markets** — use [Payments by market](/reference/payments-by-market); predict MoMo operator from phone when possible.
 
 <Warning>

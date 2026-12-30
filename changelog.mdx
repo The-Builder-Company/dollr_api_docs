@@ -30,6 +30,19 @@ Release notes for the [Dollr Open API](https://api.heydollr.app) and [developer 
   Subscribe to updates: [changelog RSS](/changelog/rss.xml)
 </Accordion>
 
+<Update label="December 2026" description="Payment statuses corrected in the docs" tags={["Docs"]}>
+  ### Fixed
+
+  * **A finished payment is `SUCCESSFUL`, not `COMPLETED`.** These docs named the wrong statuses. A payment is `PENDING`, then `SUCCESSFUL` or `FAILED`; it is never `PROCESSING` or `COMPLETED`. The API has not changed. **If your code waits for `COMPLETED`, change it to `SUCCESSFUL`**, or it will not see that the customer has paid. If it checks for `PROCESSING`, use `PENDING`. Invoices and orders still use `PROCESSING` and `PAID`.
+  * **The retry examples checked the wrong statuses.** If you copied them, update them from [Error handling](/guides/error-handling).
+  * Some pages said Dollr has no webhooks. You can add an endpoint in the dashboard. See [Payment status patterns](/guides/payment-status-patterns).
+
+  ### Added
+
+  * How to [check a webhook's signature](/guides/connect#check-the-signature), and how [retries](/guides/connect#answer-and-retries) work.
+  * `DIRECT` mode for [checkouts](/api/checkouts#api-embedded-flow), for when you build the payment screen yourself.
+</Update>
+
 <Update label="December 2026" description="Dollr Connect, chargebacks and the card fee" tags={["API", "Dashboard"]}>
   ### Added
 

@@ -68,9 +68,9 @@ Always generate a UUID v4 `reference_id` before calling any execution endpoint. 
 
 ## Status Values
 
-- Execution: `PENDING` → `PROCESSING` → `COMPLETED` or `FAILED`
+- Execution: `PENDING` → `SUCCESSFUL` or `FAILED`
 - Source (Invoice/Order): `IDLE` → `ACTIVE` → `PROCESSING` → `PAID` or `CANCELED`
-- Mobile money payments may remain in `PROCESSING` for several minutes. Do not retry during this window.
+- Mobile money payments may remain in `PENDING` for several minutes. Do not retry during this window.
 
 ## Error Responses
 

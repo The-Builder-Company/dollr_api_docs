@@ -74,7 +74,97 @@ curl -X POST "https://api.heydollr.app/v1/checkouts/create" \
 - The shares and your fee must add up to the total of the items.
 - `INTEGRATOR` payments take 1 to 20 shares. `SELLER` payments take exactly one, with no hold.
 - Every share is in the payment's currency.
-- If the merchant side pays the fees, they come out of your fee on `INTEGRATOR` payments and out of the seller's share on `SELLER` payments.
+- `fee_bearer` decides who pays the payment fees. See [Who pays the fees](#who-pays-the-fees).
+
+### Who pays the fees
+
+Send `fee_bearer` on the checkout, next to `connect`, not inside it.
+
+- `PAYER` (default): the customer pays the fees on top. Everyone gets their exact share.
+- `PAYEE`: the customer pays the listed total. The fees come out of your fee on `INTEGRATOR` payments and out of the seller's share on `SELLER` payments.
+
+Fees depend on how the customer pays and on your fee tier, and they can change. Do not write them into your code. Ask for the current fees with your own `owner_type` and `owner_id`; without them you get the default tier:
+
+```bash
+curl "https://api.heydollr.app/v1/predictions/amount-and-fees?base_amount=100&base_currency=USD&target_currency=USD&payment_method=MTN_MOMO_LBR&provider=MTN_MOMO_LBR&operation_type=COLLECTION&fee_bearer=PAYEE&owner_type=ORGANIZATION&owner_id=42" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+See [Predictions](/api/predictions) and [Fees](/api/fees).
+
+<Warning>
+With `PAYEE`, the share that pays the fees must cover the most expensive way to pay, even if the customer uses a cheaper one. Otherwise the checkout is refused with `CONNECT_FEE_TOO_SMALL`. Dollr checks MTN, Orange and card every time, so look up the fees for all three before you set your fee.
+</Warning>
+
+### Hosted or direct
+
+`connect` works with both checkout modes. The split, holds, releases and refunds are the same.
+
+| | `HOSTED` | `DIRECT` |
+|---|---|---|
+| Payment screen | Dollr's page | Yours |
+| After creating the checkout | Send the customer to `url` | Follow [Take a direct payment](#take-a-direct-payment) |
+| Payment `reference_id` | Dollr creates it | You create it |
+
+Send `connect` on `POST /v1/checkouts/create` only. It cannot be added to an invoice or order you create another way.
+
+### Take a direct payment
+
+1. Create the checkout as above with `"mode": "DIRECT"`. Keep `source_id`, `source_type` and `party_id` from the answer. Ignore `url`.
+
+2. Open a session. Keep its `id`.
+
+```bash
+curl -X POST "https://api.heydollr.app/v1/sessions/checkout" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "source_id": 101, "source_type": "ORDER" }'
+```
+
+3. Add the customer's payment account. Keep its `id`. This example is for mobile money; for cards, follow [Collect with card](/guides/collect-with-card).
+
+```bash
+curl -X POST "https://api.heydollr.app/v1/payment-accounts/create?operation_type=COLLECTION" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "account_name": "Moses Kollie",
+    "provider": "MTN_MOMO_LBR",
+    "method": "MTN_MOMO_LBR",
+    "party_id": 42,
+    "country_code": "LBR",
+    "insensitive_account_number": "231881234567"
+  }'
+```
+
+4. Create a UUID v4 and save it as the payment's `reference_id`. Then charge the customer, in the checkout's currency.
+
+```bash
+curl -X POST "https://api.heydollr.app/v1/executions/collection" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "55",
+    "payment_account_id": "18",
+    "currency": "USD",
+    "reference_id": "550e8400-e29b-41d4-a716-446655440000"
+  }'
+```
+
+5. Wait for the `payment.succeeded` webhook, or check `GET /v1/status/collection/{reference_id}`. Do not deliver the order before the payment has succeeded.
+
+Show the customer who they are paying: you on `INTEGRATOR` payments, the seller on `SELLER` payments.
+
+### Save the payment's `reference_id`
+
+You need it to read, release or refund the payment.
+
+- **Direct:** it is the UUID you sent when you charged the customer.
+- **Hosted:** it is `data.reference_id` in the `payment.succeeded` webhook. Find your checkout by matching both `data.source_type` and `data.source_id` to the values you got when you created it.
+
+<Warning>
+The `reference_id` you can send on `POST /v1/checkouts/create` is your own label for the checkout. It is not the payment's `reference_id`, and it does not work for releases or refunds.
+</Warning>
 
 ## 3. Holds and release
 
@@ -113,7 +203,7 @@ The money comes from the payment's own held share first, then the seller's avail
 ## 5. Disputes, reserves and debts
 
 - **Disputes.** When a card payment is charged back, the amount and the bank's dispute fee are set aside while the bank decides. They are taken in the same order as a refund, and end with you. If the dispute is won, the amount goes back to everyone it came from. The bank keeps its fee either way: you pay it on `INTEGRATOR` payments, and the seller pays it on `SELLER` payments. If the seller cannot, you cover the fee and the seller owes you.
-- **Reserves.** A part of a seller's share can be kept back for a time. New sellers have 10% of card payments kept for 90 days. You can ask for more with `reserve_percent` and `reserve_days`, never less.
+- **Reserves.** A part of a seller's share can be kept back for a time. Dollr sets a minimum, which can be higher for new sellers and card payments, and can change. You can ask for more with `reserve_percent` and `reserve_days`, never less. Each share's `reserve_amount` and `reserve_release_at` show what is kept and until when.
 - **Debts.** When you cover a seller, the seller owes you. Dollr collects it from the seller's available balance as money is released. An account that owes money cannot make payouts or transfers. `GET /v1/connect/debts` lists what is owed.
 
 A seller's debt that is still open after 180 days is written off by Dollr. You can still pursue it with the seller.
@@ -144,3 +234,89 @@ Add an endpoint in the [dashboard](https://merchant.heydollr.app).
 | `integrator_fee.refunded` | Integrator | Your fee went back in a refund |
 | `dispute.opened`, `dispute.closed` | Integrator and seller | A chargeback starts or ends |
 | `debt.created`, `debt.settled` | Who owes and who is owed | A shortfall is recorded, or closed |
+
+### Read an event
+
+This is a shortened `payment.succeeded` event:
+
+```json
+{
+  "id": "evt_3f9a1c0b7d2e4f5a6b7c8d9e",
+  "type": "payment.succeeded",
+  "created_at": "2026-12-30T10:15:00+00:00",
+  "data": {
+    "status": "succeeded",
+    "source_type": "ORDER",
+    "source_id": 101,
+    "reference_id": "550e8400-e29b-41d4-a716-446655440000",
+    "payee_amount": 100,
+    "payee_currency": "USD"
+  }
+}
+```
+
+On split payments, `data.connect` also holds the shares.
+
+### Check the signature
+
+Anyone can post to your URL, so check every request before you use it. The endpoint's secret starts with `whsec_` and is shown once, when you add the endpoint. Keep it on your server.
+
+| Header | Value |
+|--------|-------|
+| `Dollr-Signature` | `t=<unix seconds>,v1=<signature>` |
+| `Dollr-Event-Id` | The event's `id`. It stays the same when Dollr sends the event again |
+| `Dollr-Event-Type` | The event's `type` |
+| `Dollr-Delivery-Attempt` | Which attempt this is, from 1 |
+
+The signature is the hex HMAC-SHA256 of `<t>.<raw body>`, using the whole secret as the key. Use the body exactly as it arrived, before any JSON parsing. Refuse a request whose `t` is more than 5 minutes from your clock.
+
+<CodeGroup>
+
+```javascript Node.js
+import crypto from "node:crypto";
+
+// rawBody is a Buffer. In Express: express.raw({ type: "application/json" })
+export function isFromDollr(rawBody, header, secret) {
+  const match = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(header ?? "");
+  if (!match) return false;
+  const [, timestamp, signature] = match;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(`${timestamp}.`)
+    .update(rawBody)
+    .digest();
+  return crypto.timingSafeEqual(expected, Buffer.from(signature, "hex"));
+}
+```
+
+```python Python
+import hashlib
+import hmac
+import re
+import time
+
+
+# raw_body is bytes. In Flask: request.get_data(). In FastAPI: await request.body()
+def is_from_dollr(raw_body, header, secret):
+    match = re.fullmatch(r"t=([0-9]+),v1=([0-9a-f]{64})", header or "")
+    if not match:
+        return False
+    timestamp, signature = match.groups()
+    if abs(time.time() - int(timestamp)) > 300:
+        return False
+
+    signed = timestamp.encode() + b"." + raw_body
+    expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature)
+```
+
+</CodeGroup>
+
+### Answer and retries
+
+- Answer with any `2xx` status within 10 seconds. Do slow work afterwards.
+- Any other answer counts as a failure, redirects included. Dollr tries again after 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours, 12 hours and 24 hours, then stops.
+- The same event can arrive more than once. Save each `id` and skip the ones you have handled.
+- Events can arrive out of order. Read the payment again if the order matters.

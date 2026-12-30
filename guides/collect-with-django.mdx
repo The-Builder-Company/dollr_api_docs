@@ -109,7 +109,7 @@ DOLLR_CLIENT_SECRET = env("DOLLR_CLIENT_SECRET")
         headers=h, timeout=30,
     ).json()
     ```
-    Prefer a Celery task for polling MoMo `PROCESSING` states.
+    Prefer a Celery task for polling MoMo `PENDING` states.
   </Step>
 </Steps>
 

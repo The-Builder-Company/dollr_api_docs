@@ -16,7 +16,7 @@ One-call shortcut: create party, counterparty, payment source (invoice or order)
 
 - Faster integration than the [document-first Quick Start](/quickstart)
 - [Hosted checkout](/guides/hosted-checkout) with `mode: "HOSTED"` — customer pays with mobile money or card on a Dollr page
-- API-embedded collection — continue with sessions → payment account → execute
+- [API-embedded collection](#api-embedded-flow) with `mode: "DIRECT"` — you build the payment screen, then continue with sessions → payment account → execute
 
 Request body uses `source_kind`; session and execution calls use `source_type` for the same concept (`INVOICE` or `ORDER`).
 
@@ -24,7 +24,7 @@ Request body uses `source_kind`; session and execution calls use `source_type` f
 
 | Field | Description |
 |-------|-------------|
-| `mode` | `HOSTED` for Dollr-hosted payment page |
+| `mode` | `HOSTED` for the Dollr-hosted payment page, `DIRECT` for your own |
 | `source_kind` | `INVOICE` or `ORDER` |
 | `party_phone` | Payer phone (E.164 without `+`). Not needed with `counterparty_id` |
 | `party_name` | Payer name. Not needed with `counterparty_id` |
@@ -62,18 +62,36 @@ curl -X POST "https://api.heydollr.app/v1/checkouts/create" \
 
 ## API-embedded flow
 
-After creating a checkout source, continue with [sessions](/api/sessions) → [payment accounts](/api/payment-accounts) → [executions](/api/executions). See [Quick Start](/quickstart).
+Create the checkout with `mode: "DIRECT"`:
+
+```bash
+curl -X POST "https://api.heydollr.app/v1/checkouts/create" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "mode": "DIRECT",
+    "source_kind": "INVOICE",
+    "party_name": "Amara Kamara",
+    "party_phone": "231771234567",
+    "currency": "USD",
+    "items": [{ "name": "Consulting", "currency": "USD", "amount": 250 }]
+  }'
+```
+
+Keep `source_id` and `source_type` for the session, and `party_id` for the payment account. Then continue with [sessions](/api/sessions) → [payment accounts](/api/payment-accounts) → [executions](/api/executions). See [Quick Start](/quickstart).
 
 ## Checkout `mode` values
 
 | Mode | Behavior |
 |------|----------|
 | `HOSTED` | Returns `url` — customer pays on Dollr page (MoMo + card). See [Hosted checkout](/guides/hosted-checkout). |
-| Other values | Contact Dollr if you need a non-hosted integration mode. Default API-embedded flow: create source without `HOSTED`, then session → payment account → execute. |
+| `DIRECT` | You show the payment screen and make the calls in the [API-embedded flow](#api-embedded-flow). `hosted_path_or_token` is empty. |
+
+`mode` is required, and no other value is accepted.
 
 ## `url` vs `hosted_path_or_token`
 
-Use **`url`** for customer redirects. `hosted_path_or_token` is for internal Dollr routing — prefer `url` unless support directs otherwise.
+With `HOSTED`, use **`url`** for customer redirects. With `DIRECT`, ignore it. `hosted_path_or_token` is for internal Dollr routing — prefer `url` unless support directs otherwise.
 
 ## Optional fields
 

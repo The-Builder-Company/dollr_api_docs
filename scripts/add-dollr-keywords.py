@@ -234,7 +234,7 @@ KEYWORDS: dict[str, list[str]] = {
         "Dollr API",
     ],
     "knowledge-base/payment-processing-status.mdx": [
-        "Dollr PROCESSING status",
+        "Dollr PENDING status",
         "Dollr mobile money API",
         "Dollr API",
     ],

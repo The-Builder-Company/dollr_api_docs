@@ -110,7 +110,7 @@ Use Laravel’s **HTTP client** (Guzzle) from a controller, job, or action — n
     ```php
     $status = $http->get("/v1/status/collection/$referenceId")->json('status');
     ```
-    Use [Payment status patterns](/guides/payment-status-patterns) — poll status in a queued job or use [realtime keys](/guides/realtime-status) for live UI. Dollr does not expose inbound webhooks in the Open API.
+    Use [Payment status patterns](/guides/payment-status-patterns) — receive webhooks, or poll status in a queued job. Use [realtime keys](/guides/realtime-status) for live UI. For a webhook route, turn off CSRF protection on that route only and [check the signature](/guides/connect#check-the-signature) against `$request->getContent()`.
   </Step>
 </Steps>
 
