@@ -112,7 +112,7 @@ curl "https://api.heydollr.app/v1/orders/receipt/number/ORD-2025-0099" \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
-Once the order is `PAID`, the receipt includes `payment_reference_id`, which you need to [refund the payment](/concepts/transfer-and-refund#find-the-payment-reference). `reference_id` is your own label for the order.
+Once the order is `PAID`, the receipt includes `payment_reference_id`, which you need to [refund the payment](/concepts/transfer-and-refund#find-the-payment-reference). `reference_id` is your own label for the order. You can only read receipts for your own orders.
 
 ## State transitions
 
