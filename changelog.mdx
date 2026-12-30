@@ -30,6 +30,12 @@ Release notes for the [Dollr Open API](https://api.heydollr.app) and [developer 
   Subscribe to updates: [changelog RSS](/changelog/rss.xml)
 </Accordion>
 
+<Update label="December 2026" description="Card example corrected in the docs" tags={["Docs"]}>
+  ### Fixed
+
+  * **Cards in your own payment screen need `insensitive_account_number`.** These docs told you to leave it out. Send the Stripe payment method ID (`pm_xxx`) in it when you create the payment account. The API has not changed. See [Collect with card](/guides/collect-with-card).
+</Update>
+
 <Update label="December 2026" description="Find the payment to refund" tags={["API"]}>
   ### Added
 

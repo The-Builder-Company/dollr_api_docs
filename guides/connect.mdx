@@ -121,7 +121,7 @@ curl -X POST "https://api.heydollr.app/v1/sessions/checkout" \
   -d '{ "source_id": 101, "source_type": "ORDER" }'
 ```
 
-3. Add the customer's payment account. Keep its `id`. This example is for mobile money; for cards, follow [Collect with card](/guides/collect-with-card).
+3. Add the customer's payment account. Keep its `id`. This example is for mobile money; for cards, `insensitive_account_number` is a Stripe payment method ID instead: follow [Collect with card](/guides/collect-with-card).
 
 ```bash
 curl -X POST "https://api.heydollr.app/v1/payment-accounts/create?operation_type=COLLECTION" \
