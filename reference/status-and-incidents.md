@@ -24,7 +24,7 @@ Dollr does not replace per-payment polling with a single global “API up” fla
 
 Guide: [Transaction Status](/api/status) · [API Reference](/api-reference/status/get-collection-status)
 
-**Two status models** — Execution status (funds movement) and source status (`IDLE` → `PAID` on invoices/orders) are different. Do not treat `PROCESSING` on an execution as a failed invoice.
+**Two status models** — Execution status (funds movement) and source status (`IDLE` → `PAID` on invoices/orders) are different. Do not treat `PENDING` on an execution as a failed invoice.
 
 ---
 
@@ -60,7 +60,7 @@ If Dollr publishes a public status page for the API platform, it will be linked 
 
 ## Post-incident
 
-After recovery, reconcile any payments left in `PROCESSING` by polling status with the original `reference_id`. Do not issue duplicate executions for the same customer charge without verifying the first attempt failed.
+After recovery, reconcile any payments left in `PENDING` by polling status with the original `reference_id`. Do not issue duplicate executions for the same customer charge without verifying the first attempt failed.
 
 ---
 

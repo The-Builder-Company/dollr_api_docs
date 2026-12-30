@@ -18,7 +18,7 @@ Dollr is payment infrastructure for businesses in Africa — one REST API (`http
 
 ## Idempotency
 
-UUID v4 `reference_id` before every `POST /v1/executions/*`. On `PROCESSING`, poll status — do not re-execute with a new reference.
+UUID v4 `reference_id` before every `POST /v1/executions/*`. On `PENDING`, poll status — do not re-execute with a new reference.
 
 ## Markets
 

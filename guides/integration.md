@@ -136,7 +136,7 @@ For **card** payments, the response may include `requires_action: true` and a `c
 GET /v1/status/collection/{reference_id}
 ```
 
-Poll for status, or use a Realtime Key (`POST /v1/realtime-keys/collection`) for live push updates. Mobile money payments may remain in `PROCESSING` for several minutes — do not cancel or retry during this window.
+Poll for status, or use a Realtime Key (`POST /v1/realtime-keys/collection`) for live push updates. Mobile money payments may remain in `PENDING` for several minutes — do not cancel or retry during this window.
 
 You can also check source lifecycle:
 

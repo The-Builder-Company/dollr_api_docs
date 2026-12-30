@@ -14,13 +14,13 @@ keywords: ["Dollr 3DS", "Dollr Stripe", "Dollr requires_action", "Dollr card fai
 
 ```json
 {
-  "status": "PROCESSING",
+  "status": "PENDING",
   "requires_action": true,
   "client_secret": "pi_xxx_secret_xxx"
 }
 ```
 
-Or the payment stays in `PROCESSING` and the customer did not complete card authentication.
+Or the payment stays in `PENDING` and the customer did not complete card authentication.
 
 ## Cause
 
@@ -51,7 +51,7 @@ if (error) {
 GET /v1/status/collection/{reference_id}
 ```
 
-3. Do **not** call execute again with a new `reference_id` while status is `PROCESSING`.
+3. Do **not** call execute again with a new `reference_id` while status is `PENDING`.
 
 ## Common failures
 

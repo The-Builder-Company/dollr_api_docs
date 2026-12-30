@@ -186,7 +186,7 @@ A fee charged by Dollr for processing the transaction. Rates vary by fee tier. Q
 Provider identifier for internal Dollr wallet transfers. No external gateway involved.
 
 **PROCESSING**
-An intermediate document or execution status. Funds movement has been initiated but the payment provider has not yet confirmed the result. Mobile money transactions may remain in this state for several minutes. Do not cancel or retry during this window.
+An invoice or order status: a payment for it has started, and the provider has not confirmed the result. The payment itself is `PENDING` during this time, then `SUCCESSFUL` or `FAILED`. Mobile money can take several minutes. Do not cancel or retry during this window.
 
 **Provider**
 The payment network or gateway routing the transaction. Note: `provider` identifies the routing network (for example `PAWAPAY`, `STRIPE`, `PLATFORM`), while `payment_method` identifies the instrument used (for example `MTN_MOMO_LBR`, `ORANGE_MONEY_RWA`, `CREDIT_CARD`). Keep these concepts distinct when mapping examples and request fields.

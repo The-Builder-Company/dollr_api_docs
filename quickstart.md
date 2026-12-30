@@ -446,19 +446,19 @@ status = requests.get(
     f"{BASE_URL}/v1/status/collection/{reference_id}",
     headers=headers,
 ).json()
-print(status["status"])  # PENDING → PROCESSING → COMPLETED
+print(status["status"])  # PENDING → SUCCESSFUL
 ```
 
 ```javascript
 const status = await fetch(`${BASE_URL}/v1/status/collection/${referenceId}`, { headers })
   .then(r => r.json());
-console.log(status.status); // PENDING → PROCESSING → COMPLETED
+console.log(status.status); // PENDING → SUCCESSFUL
 ```
 
-**Status progression:** `PENDING` → `PROCESSING` → `COMPLETED` (or `FAILED`)
+**Status progression:** `PENDING` → `SUCCESSFUL` (or `FAILED`)
 
 > **Note:**
-> Mobile money payments may stay in `PROCESSING` for several minutes while the carrier confirms. Do not retry during this window — query status instead.
+> Mobile money payments may stay in `PENDING` for several minutes while the carrier confirms. Do not retry during this window — query status instead.
 
 
 ---

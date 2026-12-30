@@ -45,7 +45,7 @@ Paste into your app repo as `.cursor/rules/dollr.mdc`, `CLAUDE.md`, or `AGENTS.m
 - Executions: generate UUID v4 reference_id BEFORE POST /v1/executions/collection|refund
 - Payouts and transfers: dashboard only, no API endpoint
 - On timeout: GET /v1/status/{type}/{reference_id} before retrying execute
-- MoMo: PROCESSING can last minutes — do not re-execute with a new reference_id
+- MoMo: PENDING can last minutes — do not re-execute with a new reference_id
 - Docs: https://docs.heydollr.app/llms.txt
 ```
 

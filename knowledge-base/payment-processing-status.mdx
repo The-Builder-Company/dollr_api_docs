@@ -1,26 +1,26 @@
 ---
-title: "Payment Stuck in PROCESSING"
-description: "When mobile money collection stays PROCESSING and how to respond without double charges."
+title: "Payment Stuck in PENDING"
+description: "When mobile money collection stays PENDING and how to respond without double charges."
 
 icon: "spinner"
 
 
-keywords: ["Dollr PROCESSING status", "Dollr mobile money API", "Dollr API"]
+keywords: ["Dollr PENDING status", "Dollr mobile money API", "Dollr API"]
 ---
 
-Collection status returns **`PROCESSING`** for longer than you expected. This is often **normal** for mobile money — not a failed payment.
+Collection status returns **`PENDING`** for longer than you expected. This is often **normal** for mobile money — not a failed payment.
 
 ## The problem
 
 Execution status progression:
 
-`PENDING` → `PROCESSING` → `COMPLETED` | `FAILED`
+`PENDING` → `SUCCESSFUL` | `FAILED`
 
 MoMo operators can take **several minutes** while the customer approves on their handset or the carrier confirms.
 
 ## What not to do
 
-- Do **not** call `executions/collection` again with a **new** `reference_id` while status is `PROCESSING`
+- Do **not** call `executions/collection` again with a **new** `reference_id` while status is `PENDING`
 - Do **not** assume failure and start a duplicate checkout without checking status
 
 ## Solution
@@ -39,7 +39,7 @@ MoMo operators can take **several minutes** while the customer approves on their
   <Step title="If status becomes FAILED">
     Show failure to the payer. Create a **new** session and **new** `reference_id` only for a deliberate retry.
   </Step>
-  <Step title="If COMPLETED">
+  <Step title="If SUCCESSFUL">
     Fetch receipt via [links](/api/links) or invoice/order receipt endpoints when source is `PAID`.
   </Step>
 </Steps>

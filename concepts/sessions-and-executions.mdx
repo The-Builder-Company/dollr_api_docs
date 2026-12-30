@@ -45,10 +45,10 @@ Collection executions for cards may return `requires_action: true` and a `client
 
 | Model | Tracks | Example values |
 |-------|--------|----------------|
-| **Execution** | Movement of funds | `PENDING` → `PROCESSING` → `COMPLETED` \| `FAILED` |
+| **Execution** | Movement of funds | `PENDING` → `SUCCESSFUL` \| `FAILED` |
 | **Source** (invoice/order) | Document lifecycle | `IDLE` → `ACTIVE` → `PROCESSING` → `PAID` \| `CANCELED` |
 
-Mobile money often stays in `PROCESSING` for several minutes. Poll execution status; do not re-execute during that window.
+Mobile money often stays in `PENDING` for several minutes. Poll execution status; do not re-execute during that window.
 
 ## Poll execution status
 

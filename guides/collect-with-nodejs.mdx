@@ -129,7 +129,7 @@ End-to-end **invoice collection** with Node.js 18+ (`fetch`). For the full multi
       { headers }
     ).then((r) => r.json());
     ```
-    Expect `PENDING` → `PROCESSING` → `COMPLETED`. Do not re-execute while `PROCESSING`.
+    Expect `PENDING` → `SUCCESSFUL`. Do not re-execute while `PENDING`.
   </Step>
 </Steps>
 

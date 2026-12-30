@@ -20,7 +20,7 @@ For step-by-step fixes, see the [Knowledge Base](/knowledge-base). For retry log
 | 422 validation  | [Validation errors](/knowledge-base/validation-422)                |
 | Idempotency     | [Duplicate reference_id](/knowledge-base/duplicate-reference-id)   |
 | Sessions        | [Session expired](/knowledge-base/session-expired-or-invalid)      |
-| MoMo delays     | [PROCESSING status](/knowledge-base/payment-processing-status)     |
+| MoMo delays     | [PENDING status](/knowledge-base/payment-processing-status)     |
 | 429 rate limit  | [Rate limit](/knowledge-base/rate-limit-429)                       |
 | 5xx server      | [Server errors](/knowledge-base/server-error-5xx)                  |
 
@@ -79,7 +79,7 @@ Inspect the `detail` array. Each item has `loc`, `msg`, and `type`.
 
 | Symptom                          | HTTP                 | Cause                                                 | Fix                                                                                                        |
 | -------------------------------- | -------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Status stays `PROCESSING`        | `200` on status poll | MoMo carrier delay (normal)                           | [PROCESSING guide](/knowledge-base/payment-processing-status) — **do not** retry with a new `reference_id` |
+| Status stays `PENDING`        | `200` on status poll | MoMo carrier delay (normal)                           | [PENDING guide](/knowledge-base/payment-processing-status) — **do not** retry with a new `reference_id` |
 | Status `FAILED`                  | `200`                | Payer declined, insufficient funds, or operator error | Show failure to user; optional new session + new `reference_id` for a *new* attempt                        |
 | Lost HTTP response after execute | —                    | Network timeout                                       | Poll status with **stored** `reference_id` before retrying execute                                         |
 | `429 Too Many Requests`          | `429`                | Rate limit                                            | Honor `Retry-After`; exponential backoff                                                                   |
@@ -93,7 +93,7 @@ Inspect the `detail` array. Each item has `loc`, `msg`, and `type`.
 | Symptom                          | Action                                                                                                 |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `500` / `502` / `503`            | Retry with backoff; if persistent, contact support with `reference_id` and timestamp                   |
-| Intermittent timeouts on execute | Treat as ambiguous: **status poll first**, then retry only if status shows no `COMPLETED`/`PROCESSING` |
+| Intermittent timeouts on execute | Treat as ambiguous: **status poll first**, then retry only if status shows no `SUCCESSFUL`/`PENDING` |
 
 
 ---

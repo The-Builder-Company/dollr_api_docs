@@ -87,7 +87,7 @@
 
 - /reference/payments-by-market — Methods and providers by country
 - /reference/error-catalog — Common errors and fixes (table + KB links)
-- /reference/status-and-incidents — Polling, PROCESSING, incidents
+- /reference/status-and-incidents — Polling, PENDING, incidents
 - /reference/examples — OpenAPI, Postman, learning path
 - /reference/ai-context — llms.txt, MCP manual setup, agent guardrails
 - /reference/sdks
