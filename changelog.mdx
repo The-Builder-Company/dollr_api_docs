@@ -34,6 +34,10 @@ Release notes for the [Dollr Open API](https://api.heydollr.app) and [developer 
   ### Added
 
   * **`payment_reference_id`** on `GET /v1/status/source` and on invoice and order receipts, once paid. Use it to refund a hosted checkout or payment link without a webhook. See [Find the payment reference](/concepts/transfer-and-refund#find-the-payment-reference).
+
+  ### Security
+
+  * `GET /v1/status/source` and the receipt endpoints only return your own invoices and orders. Any other returns **404**.
 </Update>
 
 <Update label="December 2026" description="Payment statuses corrected in the docs" tags={["Docs"]}>

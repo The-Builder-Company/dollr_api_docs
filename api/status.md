@@ -39,7 +39,7 @@ curl "https://api.heydollr.app/v1/status/source?source_type=INVOICE&source_id=10
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
-Returns the `status` of one of your own invoices or orders. Once it is `PAID`, the response includes `payment_reference_id`, the reference you need to [refund the payment](/concepts/transfer-and-refund#find-the-payment-reference). Before that it is `null`.
+Returns the `status` of one of your own invoices or orders. Once it is `PAID`, the response includes `payment_reference_id`, the reference you need to [refund the payment](/concepts/transfer-and-refund#find-the-payment-reference). Before that it is `null`. An invoice or order that belongs to another merchant returns **404**.
 
 Prefer [Realtime status](/guides/realtime-status) for live checkout UIs instead of aggressive polling.
 

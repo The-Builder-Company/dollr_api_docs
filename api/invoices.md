@@ -137,7 +137,7 @@ curl "https://api.heydollr.app/v1/invoices/receipt/number/INV-2025-0042" \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
-Available once status is `PAID`. Includes fee breakdown, FX, provider, line items, and `payment_reference_id`, which you need to [refund the payment](/concepts/transfer-and-refund#find-the-payment-reference). `reference_id` is your own label for the invoice.
+Available once status is `PAID`. Includes fee breakdown, FX, provider, line items, and `payment_reference_id`, which you need to [refund the payment](/concepts/transfer-and-refund#find-the-payment-reference). `reference_id` is your own label for the invoice. You can only read receipts for your own invoices.
 
 ## State transitions
 
