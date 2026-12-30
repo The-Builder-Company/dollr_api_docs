@@ -30,6 +30,12 @@ Release notes for the [Dollr Open API](https://api.heydollr.app) and [developer 
   Subscribe to updates: [changelog RSS](/changelog/rss.xml)
 </Accordion>
 
+<Update label="December 2026" description="Find the payment to refund" tags={["API"]}>
+  ### Added
+
+  * **`payment_reference_id`** on `GET /v1/status/source` and on invoice and order receipts, once paid. Use it to refund a hosted checkout or payment link without a webhook. See [Find the payment reference](/concepts/transfer-and-refund#find-the-payment-reference).
+</Update>
+
 <Update label="December 2026" description="Payment statuses corrected in the docs" tags={["Docs"]}>
   ### Fixed
 

@@ -46,7 +46,7 @@ Return all or part of a completed payment to the customer who made it. The money
 ### Prerequisites
 
 - Fully verified merchant account
-- The `reference_id` of the payment, the one you sent when you executed the collection
+- The payment's `payment_reference_id` — see [Find the payment reference](#find-the-payment-reference)
 - The payment must be complete (`SUCCESSFUL`) and collected by your account
 - A wallet balance, in the payment's currency, that covers the refund
 - Merchant **passcode** (required on execute)
@@ -59,6 +59,40 @@ Return all or part of a completed payment to the customer who made it. The money
 | 2. Create session | `POST /v1/sessions/refund` |
 | 3. Execute | `POST /v1/executions/refund` |
 | 4. Follow the outcome | `GET /v1/status/refund/{reference_id}` or the `refund.succeeded` / `refund.failed` webhooks |
+
+### Find the payment reference
+
+A refund is opened with the reference of the **payment**. Where you get it depends on how the customer paid:
+
+| How you collected | Where the payment reference is |
+|-------------------|--------------------------------|
+| You called `POST /v1/executions/collection` | The `reference_id` you sent in that request |
+| [Hosted checkout](/guides/hosted-checkout) or a payment link | `payment_reference_id` from `GET /v1/status/source`, once the status is `PAID` |
+| You listen to webhooks | `data.reference_id` in the `payment.succeeded` event |
+
+The invoice and order receipt endpoints also return `payment_reference_id` once the invoice or order is paid.
+
+```bash
+curl "https://api.heydollr.app/v1/status/source?source_type=INVOICE&source_id=101" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```json
+{
+  "source_id": 101,
+  "source_type": "INVOICE",
+  "source_number": "INV-2025-0042",
+  "status": "PAID",
+  "currency": "LRD",
+  "total_amount": 1000.0,
+  "paid_at": "2026-12-30T10:15:00Z",
+  "payment_reference_id": "7f0c2a52-5f0e-4a53-9d3c-0a6a3f1f1f10"
+}
+```
+
+<Warning>
+The `reference_id` on an invoice, order, checkout or receipt is **your own label** for that document. It is not the payment's reference and cannot be used for a refund. You never need a payment intent ID.
+</Warning>
 
 ### What can be refunded
 
@@ -91,7 +125,7 @@ curl "https://api.heydollr.app/v1/sessions/refund/summary/7f0c2a52-5f0e-4a53-9d3
 
 | Field | Description |
 |-------|-------------|
-| `payment_reference_id` | The `reference_id` of the completed payment |
+| `payment_reference_id` | The reference of the completed payment. See [Find the payment reference](#find-the-payment-reference) |
 | `amount` | Optional. How much of what you received to send back. Leave it out to refund everything still refundable |
 | `reason` | Optional note, up to 200 characters. Sent to the customer's provider with the refund |
 | `connect` | Split payments only. See [Refunds in Dollr Connect](/guides/connect#4-refunds) |
@@ -185,7 +219,7 @@ Follow a `PENDING` refund with [status](/api/status) or the `refund.succeeded` a
 
 | ID | How to obtain |
 |----|----------------|
-| `payment_reference_id` | The `reference_id` you sent when executing the collection; also shown on the payment in the merchant portal |
+| `payment_reference_id` | See [Find the payment reference](#find-the-payment-reference); also shown on the payment in the merchant portal |
 
 ## Related
 
