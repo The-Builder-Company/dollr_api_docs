@@ -36,11 +36,11 @@ The answer holds the account `id` and an `onboarding_url`. Send that link to the
 
 The link is shown once. To send another, call `POST /v1/connect/accounts/{id}/onboarding-links`; the old link stops working.
 
-After the seller accepts, Dollr reviews the account. You can collect for it when `can_collect` is `true`. The `account.updated` webhook tells you when that changes.
+A seller whose documents Dollr has already approved can collect as soon as they accept. Any other seller waits, and is turned on automatically once their documents are approved. You can collect when `can_collect` is `true`. The `account.updated` webhook tells you when that changes.
 
 | Status | Meaning |
 |--------|---------|
-| `PENDING` | Not accepted yet, or accepted and waiting for Dollr |
+| `PENDING` | Not accepted yet, or accepted and waiting for their documents to be approved |
 | `ACTIVE` | Can be paid |
 | `RESTRICTED` | Stopped by Dollr. No new payments |
 | `DISCONNECTED` | You or the seller ended the link. Existing payments keep their rules |
