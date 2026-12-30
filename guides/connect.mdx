@@ -83,24 +83,23 @@ Send `fee_bearer` on the checkout, next to `connect`, not inside it.
 - `PAYER` (default): the customer pays the fees on top. Everyone gets their exact share.
 - `PAYEE`: the customer pays the listed total. The fees come out of your fee on `INTEGRATOR` payments and out of the seller's share on `SELLER` payments.
 
-This example is a 100 USD payment with 90 USD for sellers and a 10 USD integrator fee:
+| `fee_bearer` | Responsible party | Customer pays | Sellers get | You get |
+|---|---|---|---|---|
+| `PAYER` | Either | The total plus fees | Their full shares | Your full fee |
+| `PAYEE` | `INTEGRATOR` | The total | Their full shares | Your fee minus the payment fees |
+| `PAYEE` | `SELLER` | The total | Their share minus the payment fees | Your full fee |
 
-| `fee_bearer` | Responsible party | Paid with | Customer pays | Sellers get | You get |
-|---|---|---|---|---|---|
-| `PAYER` | Either | MTN | 103.17 | 90.00 | 10.00 |
-| `PAYER` | Either | Orange | 103.59 | 90.00 | 10.00 |
-| `PAYER` | Either | Card | 106.92 | 90.00 | 10.00 |
-| `PAYEE` | `INTEGRATOR` | MTN | 100.00 | 90.00 | 6.90 |
-| `PAYEE` | `INTEGRATOR` | Orange | 100.00 | 90.00 | 6.50 |
-| `PAYEE` | `INTEGRATOR` | Card | 100.00 | 90.00 | 3.30 |
-| `PAYEE` | `SELLER` | MTN | 100.00 | 86.90 | 10.00 |
-| `PAYEE` | `SELLER` | Orange | 100.00 | 86.50 | 10.00 |
-| `PAYEE` | `SELLER` | Card | 100.00 | 83.30 | 10.00 |
+Fees depend on how the customer pays and on your fee tier, and they can change. Do not write them into your code. Ask for the current fees with your own `owner_type` and `owner_id`; without them you get the default tier:
 
-The amounts are examples, and your rates can differ. Use [Predictions](/api/predictions) to get the exact fees for a payment.
+```bash
+curl "https://api.heydollr.app/v1/predictions/amount-and-fees?base_amount=100&base_currency=USD&target_currency=USD&payment_method=MTN_MOMO_LBR&provider=MTN_MOMO_LBR&operation_type=COLLECTION&fee_bearer=PAYEE&owner_type=ORGANIZATION&owner_id=42" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+See [Predictions](/api/predictions) and [Fees](/api/fees).
 
 <Warning>
-With `PAYEE`, the share that pays the fees must cover the most expensive way to pay, even if the customer uses a cheaper one. Otherwise the checkout is refused with `CONNECT_FEE_TOO_SMALL`. In this example fees can reach 6.70 USD, so an integrator fee of 5 USD would be refused on an `INTEGRATOR` payment.
+With `PAYEE`, the share that pays the fees must cover the most expensive way to pay, even if the customer uses a cheaper one. Otherwise the checkout is refused with `CONNECT_FEE_TOO_SMALL`. Dollr checks MTN, Orange and card every time, so look up the fees for all three before you set your fee.
 </Warning>
 
 ### Hosted or direct

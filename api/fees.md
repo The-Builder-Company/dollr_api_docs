@@ -37,7 +37,7 @@ curl "https://api.heydollr.app/v1/fees/platform?operation_type=COLLECTION&fee_ti
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
-Card payments have their own rate, 3.5%. Add `payment_method=CREDIT_CARD` to see it; without `payment_method` you get the general rate.
+Card payments have their own rate. Add `payment_method=CREDIT_CARD` to see it; without `payment_method` you get the general rate.
 
 ## Merchant fee tier
 
