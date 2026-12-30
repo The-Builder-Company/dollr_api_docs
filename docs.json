@@ -134,6 +134,7 @@
                   "guides/collect-via-checkout",
                   "guides/collect-with-card",
                   "guides/payout-with-nodejs",
+                  "guides/connect",
                   "guides/integration",
                   "guides/payment-status-patterns",
                   "guides/realtime-status",

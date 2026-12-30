@@ -79,6 +79,8 @@ Use **`url`** for customer redirects. `hosted_path_or_token` is for internal Dol
 
 `party_email`, `party_relationship`, `reference_id`, `note`, `due_date`, `expires_at`, `counterparty_id`.
 
+`connect` splits the payment between your connected sellers. For approved integrators only. See [Dollr Connect](/guides/connect#2-create-a-split-payment).
+
 ## How the payer is matched
 
 Dollr looks only among your own customers.

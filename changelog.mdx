@@ -30,6 +30,19 @@ Release notes for the [Dollr Open API](https://api.heydollr.app) and [developer 
   Subscribe to updates: [changelog RSS](/changelog/rss.xml)
 </Accordion>
 
+<Update label="December 2026" description="Dollr Connect, chargebacks and the card fee" tags={["API", "Dashboard"]}>
+  ### Added
+
+  * **Dollr Connect** for approved integrators: collect for other Dollr accounts, take your own fee, hold and release shares. See [Dollr Connect](/guides/connect).
+  * **`dispute.opened` and `dispute.closed` webhooks.** When a customer disputes a card payment with their bank, the amount and the bank's dispute fee are set aside in your wallet until the bank decides. If you win, the amount comes back to you. The bank keeps its fee either way, so you pay it.
+  * **`payment_method`** on `GET /v1/fees/platform`, to see the rate for one method.
+
+  ### Changed
+
+  * **Dollr's fee on card payments is 3.5%**, up from 1%. Mobile money and wallet fees stay the same.
+  * **Card payments become available when the card network has paid Dollr**, usually after a few days instead of 24 hours.
+</Update>
+
 <Update label="December 2026" description="Your customers are your own" tags={["API", "Dashboard"]}>
   ### Changed
 
