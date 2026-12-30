@@ -83,12 +83,6 @@ Send `fee_bearer` on the checkout, next to `connect`, not inside it.
 - `PAYER` (default): the customer pays the fees on top. Everyone gets their exact share.
 - `PAYEE`: the customer pays the listed total. The fees come out of your fee on `INTEGRATOR` payments and out of the seller's share on `SELLER` payments.
 
-| `fee_bearer` | Responsible party | Customer pays | Sellers get | You get |
-|---|---|---|---|---|
-| `PAYER` | Either | The total plus fees | Their full shares | Your full fee |
-| `PAYEE` | `INTEGRATOR` | The total | Their full shares | Your fee minus the payment fees |
-| `PAYEE` | `SELLER` | The total | Their share minus the payment fees | Your full fee |
-
 Fees depend on how the customer pays and on your fee tier, and they can change. Do not write them into your code. Ask for the current fees with your own `owner_type` and `owner_id`; without them you get the default tier:
 
 ```bash

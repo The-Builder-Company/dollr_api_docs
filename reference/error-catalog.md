@@ -8,7 +8,7 @@ icon: "triangle-exclamation"
 keywords: ["Dollr API error catalog", "Dollr API errors", "Dollr troubleshooting"]
 ---
 
-HTTP status codes tell you *what class* of problem occurred. This catalog covers frequent `**detail*`* messages and field validation patterns so you can fix requests without opening a support ticket.
+HTTP status codes tell you *what class* of problem occurred. This catalog covers frequent `detail` messages and field validation patterns so you can fix requests without opening a support ticket.
 
 For step-by-step fixes, see the [Knowledge Base](/knowledge-base). For retry logic and idempotency rules, see [Error Handling](/guides/error-handling).
 

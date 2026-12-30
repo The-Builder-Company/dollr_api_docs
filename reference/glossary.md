@@ -36,7 +36,7 @@ A `client_id` and `client_secret` pair generated in the Merchant Portal under **
 **Collection**
 An operation type where funds flow *into* your merchant wallet from a customer. Initiated via a checkout session and executed via `POST /v1/executions/collection`.
 
-**Counterparty**
+<span id="counterparty" className="scroll-mt-40">**Counterparty**</span>
 A record that links an existing [Party](#party) to your merchant account with a defined [relationship type](#relationship-type). For the direct invoice and order flows in these docs, a counterparty is required before creating invoices or orders. Checkout-source creation (`POST /v1/checkouts/create`) can create or match the Party and Counterparty automatically. A counterparty answers "who is this party to me?" (customer, supplier, employee, etc.).
 
 **CREDIT_CARD**
@@ -65,8 +65,8 @@ For Bearer tokens: the number of **minutes** until the token expires. For Realti
 **Fee Bearer**
 Controls who absorbs transaction fees:
 
-- `**PAYER`** — The customer pays fees on top of the invoice total. The merchant receives the full invoiced amount.
-- `**PAYEE**` — The merchant absorbs the fees. The customer pays the invoice total; the merchant receives less after deductions.
+- **`PAYER`** — The customer pays fees on top of the invoice total. The merchant receives the full invoiced amount.
+- **`PAYEE`** — The merchant absorbs the fees. The customer pays the invoice total; the merchant receives less after deductions.
 
 **FX Fee**
 A foreign exchange conversion fee charged when the payer's currency differs from the payee's currency. Visible in prediction and receipt responses as `fx_fee`.
@@ -161,7 +161,7 @@ An owner type representing a formally registered company or NGO. Requires KYB ve
 **PAID**
 A terminal document status. The invoice or order has been successfully paid. A receipt is available after this state is reached.
 
-**Party**
+<span id="party" className="scroll-mt-40">**Party**</span>
 A contact record representing a person or entity — identified by name, phone number, and optionally email and country code. Parties are the people your business transacts with. A Party becomes meaningful in context through a [Counterparty](#counterparty) relationship. See [Parties](/api/parties).
 
 **PAWAPAY**
@@ -188,7 +188,7 @@ Provider identifier for internal Dollr wallet transfers. No external gateway inv
 **PROCESSING**
 An invoice or order status: a payment for it has started, and the provider has not confirmed the result. The payment itself is `PENDING` during this time, then `SUCCESSFUL` or `FAILED`. Mobile money can take several minutes. Do not cancel or retry during this window.
 
-**Provider**
+<span id="provider" className="scroll-mt-40">**Provider**</span>
 The payment network or gateway routing the transaction. Note: `provider` identifies the routing network (for example `PAWAPAY`, `STRIPE`, `PLATFORM`), while `payment_method` identifies the instrument used (for example `MTN_MOMO_LBR`, `ORANGE_MONEY_RWA`, `CREDIT_CARD`). Keep these concepts distinct when mapping examples and request fields.
 
 
@@ -204,18 +204,18 @@ The payment network or gateway routing the transaction. Note: `provider` identif
 ## R
 
 **Realtime Key**
-A short-lived token (expires in seconds) used to subscribe to live payment status push updates for an active checkout session. Eliminates the need to poll `GET /v1/status/`*. See [Realtime Keys](/api/realtime-keys).
+A short-lived token (expires in seconds) used to subscribe to live payment status push updates for an active checkout session. Eliminates the need to poll `GET /v1/status/*`. See [Realtime Keys](/api/realtime-keys).
 
 **Receipt**
 A post-payment document available once an invoice or order reaches `PAID` status. Contains the full fee breakdown, FX rate, provider transaction ID, and line items.
 
-**Reference ID**
+<span id="reference-id" className="scroll-mt-40">**Reference ID**</span>
 A UUID v4 string you generate and supply with every execution call. This is your **idempotency key** — it identifies the transaction uniquely in Dollr's system. If a network error occurs, query `GET /v1/status/\{type\}/\{reference_id\}` with the original reference ID before generating a new one and retrying. Never reuse a reference ID for a different transaction.
 
 **Refund**
 An operation that returns all or part of a completed collection to the customer who paid, the way the payment came in. Create a refund session with the payment's `reference_id` (`payment_reference_id`), then execute it with your passcode via `POST /v1/executions/refund`. See [Refunds](/concepts/transfer-and-refund#refund-send-a-payment-back).
 
-**Relationship Type**
+<span id="relationship-type" className="scroll-mt-40">**Relationship Type**</span>
 Describes how a counterparty relates to your merchant account:
 
 `CUSTOMER` `SUPPLIER` `EMPLOYEE` `FRIEND` `FAMILY` `DONOR` `DONEE` `CONTACT` `SERVICE_PROVIDER` `PARTNER` `BENEFICIARY` `SELF`
@@ -224,7 +224,7 @@ Describes how a counterparty relates to your merchant account:
 
 ## S
 
-**Session**
+<span id="session" className="scroll-mt-40">**Session**</span>
 Declares payment intent before funds move. A session captures what you intend to do (checkout or refund through the API; payouts and transfers in the dashboard), with whom, and for how much. Sessions expire if not executed within the specified window. See [Sessions](/api/sessions).
 
 **Source Type**
