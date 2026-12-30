@@ -94,6 +94,7 @@ curl "https://api.heydollr.app/v1/sessions/refund/summary/7f0c2a52-5f0e-4a53-9d3
 | `payment_reference_id` | The `reference_id` of the completed payment |
 | `amount` | Optional. How much of what you received to send back. Leave it out to refund everything still refundable |
 | `reason` | Optional note, up to 200 characters. Sent to the customer's provider with the refund |
+| `connect` | Split payments only. See [Refunds in Dollr Connect](/guides/connect#4-refunds) |
 
 ```bash
 curl -X POST "https://api.heydollr.app/v1/sessions/refund" \

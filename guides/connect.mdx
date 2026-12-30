@@ -1,0 +1,146 @@
+---
+title: "Dollr Connect"
+description: "Collect payments for other Dollr accounts, take your own fee, and let Dollr split the money."
+icon: "share-nodes"
+keywords: ["Dollr Connect", "Dollr marketplace payments", "Dollr split payments"]
+---
+
+Dollr Connect is for marketplaces and SaaS tools that collect money for other businesses. You create the payment, say who gets what, and Dollr puts each share in the right wallet when the customer pays.
+
+<Note>
+Connect is open to approved integrators only. Contact Dollr to apply. `GET /v1/connect/profile` shows your status. `payments_enabled` says whether split payments are switched on.
+</Note>
+
+| Word | Meaning |
+|------|---------|
+| Integrator | You: the business that connects sellers and creates their payments |
+| Connected account | A seller: an organization or micro-organization with its own Dollr account and wallet |
+| Integrator fee | Your cut of a payment. It is separate from Dollr's fee |
+| Responsible party | `SELLER` or `INTEGRATOR`. Decides whose name the customer sees and who pays first when money goes back |
+
+## 1. Connect a seller
+
+```bash
+curl -X POST "https://api.heydollr.app/v1/connect/accounts" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Amara Crafts",
+    "phone": "231771234567",
+    "country": "Liberia",
+    "external_id": "seller_981"
+  }'
+```
+
+The answer holds the account `id` and an `onboarding_url`. Send that link to the seller. They sign in to Dollr, or create an account, and accept. The phone on their account must be the one you sent.
+
+The link is shown once. To send another, call `POST /v1/connect/accounts/{id}/onboarding-links`; the old link stops working.
+
+After the seller accepts, Dollr reviews the account. You can collect for it when `can_collect` is `true`. The `account.updated` webhook tells you when that changes.
+
+| Status | Meaning |
+|--------|---------|
+| `PENDING` | Not accepted yet, or accepted and waiting for Dollr |
+| `ACTIVE` | Can be paid |
+| `RESTRICTED` | Stopped by Dollr. No new payments |
+| `DISCONNECTED` | You or the seller ended the link. Existing payments keep their rules |
+
+## 2. Create a split payment
+
+Add `connect` to a normal [checkout](/api/checkouts).
+
+```bash
+curl -X POST "https://api.heydollr.app/v1/checkouts/create" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "mode": "HOSTED",
+    "source_kind": "ORDER",
+    "party_name": "Moses Kollie",
+    "party_phone": "231881234567",
+    "currency": "USD",
+    "items": [{ "name": "Order 5512", "currency": "USD", "amount": 100 }],
+    "connect": {
+      "responsible_party": "INTEGRATOR",
+      "integrator_fee_amount": 10,
+      "splits": [
+        { "account": "ca_a0e4255279e454c23be0fd8b", "amount": 60, "hold": "MANUAL" },
+        { "account": "ca_19c2f0bb7d3e4a5f8e6a7b21", "amount": 30 }
+      ]
+    }
+  }'
+```
+
+- The shares and your fee must add up to the total of the items.
+- `INTEGRATOR` payments take 1 to 20 shares. `SELLER` payments take exactly one, with no hold.
+- Every share is in the payment's currency.
+- If the merchant side pays the fees, they come out of your fee on `INTEGRATOR` payments and out of the seller's share on `SELLER` payments.
+
+## 3. Holds and release
+
+A share is credited to the seller when the customer pays, and becomes available later. It is never available before the provider has paid Dollr: about a day for mobile money, and usually a few days for cards.
+
+| `hold` | Available |
+|--------|-----------|
+| `STANDARD` (default) | When the provider has settled |
+| `UNTIL` | On `hold_until`, a time you set, at the earliest |
+| `MANUAL` | When you release it |
+
+No hold lasts longer than your `max_hold_days`, which is 90 at most. At the limit the share goes to the seller. `payment.release_due` warns you 3 days before.
+
+```bash
+curl -X POST "https://api.heydollr.app/v1/connect/payments/{reference_id}/release" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "account": "ca_a0e4255279e454c23be0fd8b" }'
+```
+
+Leave out `account` to release every held share. Calling it again changes nothing and returns the current state. You can also release from the dashboard, under **Connect**.
+
+Each share has a `state`: `PENDING`, `SETTLING`, `HELD`, `RELEASED`, `REFUNDED` or `DISPUTED`. `available_at` is when it is expected to be available.
+
+## 4. Refunds
+
+Use the normal [refund flow](/concepts/transfer-and-refund#refund-send-a-payment-back). `connect` is optional on `POST /v1/sessions/refund`:
+
+| Field | Description |
+|-------|-------------|
+| `account` | Refund only this seller's share. Left out, every share is refunded in proportion |
+| `return_integrator_fee` | Whether your fee goes back too. Left out, your account's default applies |
+
+The money comes from the payment's own held share first, then the seller's available balance, then the seller's reserve. If that is not enough, you cover the rest on `INTEGRATOR` payments, and on `SELLER` payments only if you chose to cover them. Otherwise the refund is refused.
+
+## 5. Disputes, reserves and debts
+
+- **Disputes.** When a card payment is charged back, the amount and the bank's dispute fee are set aside while the bank decides. They are taken in the same order as a refund, and end with you. If the dispute is won, the amount goes back to everyone it came from. The bank keeps its fee either way: you pay it on `INTEGRATOR` payments, and the seller pays it on `SELLER` payments. If the seller cannot, you cover the fee and the seller owes you.
+- **Reserves.** A part of a seller's share can be kept back for a time. New sellers have 10% of card payments kept for 90 days. You can ask for more with `reserve_percent` and `reserve_days`, never less.
+- **Debts.** When you cover a seller, the seller owes you. Dollr collects it from the seller's available balance as money is released. An account that owes money cannot make payouts or transfers. `GET /v1/connect/debts` lists what is owed.
+
+A seller's debt that is still open after 180 days is written off by Dollr. You can still pursue it with the seller.
+
+## Read calls
+
+| Call | Returns |
+|------|---------|
+| `GET /v1/connect/profile` | Your settings and status |
+| `GET /v1/connect/accounts` | Your sellers |
+| `GET /v1/connect/payments/{reference_id}` | One split payment and every share. Send a `Dollr-Account: ca_...` header to see only one seller's |
+| `GET /v1/connect/payments/held` | Shares that are held |
+| `GET /v1/connect/debts` | Debts |
+
+You never see a seller's balance, payout accounts, or payments made through anyone else.
+
+## Webhooks
+
+Add an endpoint in the [dashboard](https://merchant.heydollr.app).
+
+| Event | Sent to | When |
+|-------|---------|------|
+| `account.updated` | Integrator | A seller's status changes |
+| `account.disconnected` | Integrator and seller | The link ends |
+| `payment.succeeded` | Integrator and each seller | The customer paid |
+| `payment.released` | Integrator and seller | A share is available |
+| `payment.release_due` | Integrator | A hold is 3 days from its limit |
+| `integrator_fee.refunded` | Integrator | Your fee went back in a refund |
+| `dispute.opened`, `dispute.closed` | Integrator and seller | A chargeback starts or ends |
+| `debt.created`, `debt.settled` | Who owes and who is owed | A shortfall is recorded, or closed |
