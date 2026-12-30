@@ -74,7 +74,31 @@ curl -X POST "https://api.heydollr.app/v1/checkouts/create" \
 - The shares and your fee must add up to the total of the items.
 - `INTEGRATOR` payments take 1 to 20 shares. `SELLER` payments take exactly one, with no hold.
 - Every share is in the payment's currency.
-- If the merchant side pays the fees, they come out of your fee on `INTEGRATOR` payments and out of the seller's share on `SELLER` payments.
+- `fee_bearer` decides who pays the payment fees. See [Who pays the fees](#who-pays-the-fees).
+
+### Who pays the fees
+
+Send `fee_bearer` on the checkout, next to `connect`, not inside it.
+
+- `PAYER` (default): the customer pays the fees on top. Everyone gets their exact share.
+- `PAYEE`: the customer pays the listed total. The fees come out of your fee on `INTEGRATOR` payments and out of the seller's share on `SELLER` payments.
+
+This example is a 100 USD payment with 90 USD for sellers and a 10 USD integrator fee:
+
+| `fee_bearer` | Responsible party | Paid with | Customer pays | Sellers get | You get |
+|---|---|---|---|---|---|
+| `PAYER` | Either | Mobile money | 103.06 | 90.00 | 10.00 |
+| `PAYER` | Either | Card | 106.92 | 90.00 | 10.00 |
+| `PAYEE` | `INTEGRATOR` | Mobile money | 100.00 | 90.00 | 7.00 |
+| `PAYEE` | `INTEGRATOR` | Card | 100.00 | 90.00 | 3.30 |
+| `PAYEE` | `SELLER` | Mobile money | 100.00 | 87.00 | 10.00 |
+| `PAYEE` | `SELLER` | Card | 100.00 | 83.30 | 10.00 |
+
+The amounts are examples, and your rates can differ. Use [Predictions](/api/predictions) to get the exact fees for a payment.
+
+<Warning>
+With `PAYEE`, the share that pays the fees must cover the most expensive way to pay, even if the customer uses a cheaper one. Otherwise the checkout is refused with `CONNECT_FEE_TOO_SMALL`. In this example fees can reach 6.70 USD, so an integrator fee of 5 USD would be refused on an `INTEGRATOR` payment.
+</Warning>
 
 ### Hosted or direct
 
