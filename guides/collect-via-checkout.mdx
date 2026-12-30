@@ -50,10 +50,10 @@ If you build your own payment UI:
 
 <Steps>
   <Step title="Create checkout source">
-    `POST /v1/checkouts/create` (any mode)
+    `POST /v1/checkouts/create` with `mode: "DIRECT"`
   </Step>
   <Step title="Checkout session → payment account → execute">
-    `POST /v1/sessions/checkout`, register a [payment account](/api/payment-accounts), then `POST /v1/executions/collection` with a stored UUID `reference_id`.
+    `POST /v1/sessions/checkout`, register a [payment account](/api/payment-accounts), then `POST /v1/executions/collection` with a stored UUID `reference_id`. For cards, the payment account needs a Stripe payment method ID: see [Collect with card](/guides/collect-with-card).
   </Step>
   <Step title="Poll or subscribe">
     `GET /v1/status/collection/{reference_id}` or [Realtime status](/guides/realtime-status).

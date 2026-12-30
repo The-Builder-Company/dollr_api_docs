@@ -58,9 +58,12 @@ curl -X POST "https://api.heydollr.app/v1/payment-accounts/create?operation_type
     "account_name": "Customer Card",
     "provider": "STRIPE",
     "method": "CREDIT_CARD",
-    "party_id": 42
+    "party_id": 42,
+    "insensitive_account_number": "pm_xxx"
   }'
 ```
+
+For cards, `insensitive_account_number` is the Stripe payment method ID (`pm_xxx`) created in the browser with Dollr's publishable key. Never send a card number.
 
 See [Collect with card](/guides/collect-with-card) for the full card flow.
 

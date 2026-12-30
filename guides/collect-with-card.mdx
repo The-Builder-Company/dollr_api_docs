@@ -20,7 +20,7 @@ Build your own checkout UI with **Stripe Elements** and Dollr's collection API. 
 
 ## Prerequisites
 
-- Published invoice or order (or checkout source)
+- A published invoice or order, or a [checkout](/api/checkouts#api-embedded-flow) created with `mode: "DIRECT"`. Keep its `source_id`, `source_type` and `party_id`
 - Dollr **Stripe publishable key** from [Environments](/reference/environments) (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`)
 - `@stripe/stripe-js` and `@stripe/react-stripe-js` in your frontend
 - Server-side Dollr API credentials
@@ -30,7 +30,7 @@ Build your own checkout UI with **Stripe Elements** and Dollr's collection API. 
 1. `POST /v1/sessions/checkout`
 2. Stripe Elements → `stripe.createPaymentMethod()` → `paymentMethod.id`
 3. `GET /v1/predictions/card-provider-info?payment_method_id=pm_xxx`
-4. `POST /v1/payment-accounts/create` with `CREDIT_CARD` / `STRIPE` (no phone number)
+4. `POST /v1/payment-accounts/create` with `CREDIT_CARD` / `STRIPE`, and the `pm_xxx` ID as `insensitive_account_number`
 5. `POST /v1/executions/collection`
 6. If `requires_action`, complete 3DS with `client_secret`
 7. Poll `GET /v1/status/collection/{reference_id}`
@@ -69,6 +69,10 @@ const paymentMethodId = paymentMethod.id; // pm_xxx — send to your server
 
 Card data never touches your server — Stripe tokenizes it in the browser.
 
+<Warning>
+Use Dollr's publishable key, not one from your own Stripe account. Dollr cannot charge a `pm_xxx` created with another key.
+</Warning>
+
 ## Step 3 — Card provider prediction (server)
 
 ```bash
@@ -80,7 +84,7 @@ Confirms `payment_method`, `gateway_provider`, `currencies`, and `brand`.
 
 ## Step 4 — Payment account
 
-Create a **new** payment account per card attempt (do not reuse MoMo-style caching):
+Send the `pm_xxx` ID from Step 2 as `insensitive_account_number`. Create a **new** payment account per card attempt (do not reuse MoMo-style caching):
 
 ```bash
 curl -X POST "https://api.heydollr.app/v1/payment-accounts/create?operation_type=COLLECTION" \
@@ -90,11 +94,12 @@ curl -X POST "https://api.heydollr.app/v1/payment-accounts/create?operation_type
     "account_name": "Customer Card",
     "provider": "STRIPE",
     "method": "CREDIT_CARD",
-    "party_id": 42
+    "party_id": 42,
+    "insensitive_account_number": "pm_xxx"
   }'
 ```
 
-For cards, omit `insensitive_account_number`. The Stripe `payment_method_id` is used at prediction time — Dollr links routing via provider + method.
+`insensitive_account_number` is required for cards: it is how Dollr knows which card to charge. Never send the card number itself.
 
 ## Step 5 — Execute collection
 
