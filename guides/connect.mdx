@@ -209,7 +209,7 @@ The money comes from the payment's own held share first, then the seller's avail
 ## 5. Disputes, reserves and debts
 
 - **Disputes.** When a card payment is charged back, the amount and the bank's dispute fee are set aside while the bank decides. They are taken in the same order as a refund, and end with you. If the dispute is won, the amount goes back to everyone it came from. The bank keeps its fee either way: you pay it on `INTEGRATOR` payments, and the seller pays it on `SELLER` payments. If the seller cannot, you cover the fee and the seller owes you.
-- **Reserves.** A part of a seller's share can be kept back for a time. New sellers have 10% of card payments kept for 90 days. You can ask for more with `reserve_percent` and `reserve_days`, never less.
+- **Reserves.** A part of a seller's share can be kept back for a time. Dollr sets a minimum, which can be higher for new sellers and card payments, and can change. You can ask for more with `reserve_percent` and `reserve_days`, never less. Each share's `reserve_amount` and `reserve_release_at` show what is kept and until when.
 - **Debts.** When you cover a seller, the seller owes you. Dollr collects it from the seller's available balance as money is released. An account that owes money cannot make payouts or transfers. `GET /v1/connect/debts` lists what is owed.
 
 A seller's debt that is still open after 180 days is written off by Dollr. You can still pursue it with the seller.
