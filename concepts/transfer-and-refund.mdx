@@ -10,7 +10,7 @@ keywords: ["Dollr transfer", "Dollr refund API", "Dollr wallet transfer"]
 
 ## Transfer (wallet to wallet)
 
-Move funds from your Dollr wallet to the Dollr wallet of one of your counterparties. No mobile money operator or card network is involved, so a transfer is settled the moment it is confirmed.
+Move funds from your Dollr wallet to another Dollr wallet, found by its owner's phone number. No mobile money operator or card network is involved, so a transfer is settled the moment it is confirmed.
 
 <Warning>
 **Transfers are made in the dashboard only.** A signed-in person confirms each one with their passcode at [merchant.heydollr.app](https://merchant.heydollr.app). There is no API call that opens or confirms a transfer.
@@ -20,15 +20,18 @@ Move funds from your Dollr wallet to the Dollr wallet of one of your counterpart
 
 - Fully verified merchant account
 - A funded Dollr wallet in the transfer currency
-- A recipient counterparty that belongs to your account
-- The recipient must already be on Dollr with a wallet in that currency. A counterparty who is only a phone number cannot receive a transfer; send them a [payout](/guides/payout-with-nodejs) instead.
+- The full phone number the recipient's business uses on Dollr
+- The recipient must already be on Dollr with a wallet in that currency. Someone who is not on Dollr cannot receive a transfer; send them a [payout](/guides/payout-with-nodejs) instead.
 
 ### Send a transfer
 
 1. Sign in to [merchant.heydollr.app](https://merchant.heydollr.app) and choose your organization.
 2. Open **Transfers**.
-3. Choose the recipient, enter the amount, and review the total.
-4. Confirm with your passcode.
+3. Enter the recipient's full phone number and select **Find**. You can also pick one of your customers to fill in their number.
+4. Check that the name shown is who you mean to pay, then enter the amount.
+5. Check the name and number once more, and confirm with your passcode.
+
+The search matches the whole number only and shows just the account's name and type. The number of searches is limited. The recipient is added to your customers when you continue.
 
 The whole transfer happens in one step, so the result is final: it either succeeds, or it is refused and nothing moves. There is no pending state.
 
